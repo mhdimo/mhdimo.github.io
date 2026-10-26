@@ -171,8 +171,12 @@ check('about/ Person mainEntity has sameAs + alternateName', aboutPage?.mainEnti
 
 // --- blog & writing (content pipeline) ---
 check('homepage links to blog', html.includes('href="/blog/"'), 'nav & footer links present');
-check('blog index renders the empty state', existsSync(resolve(DIST, 'blog/index.html')) && visibleText(read('blog/index.html')).includes('No published posts yet'), 'standalone blog index');
-check('sitemap includes blog index', locs.some(l => l.endsWith('/blog/')), 'blog in sitemap');
+const POST_SLUG = 'dspark-on-metal';
+check('blog index lists the DSpark post', existsSync(resolve(DIST, 'blog/index.html')) && read('blog/index.html').includes(`/blog/${POST_SLUG}/`), 'standalone blog index');
+check('blog post exists', existsSync(resolve(DIST, `blog/${POST_SLUG}/index.html`)), 'article page generated');
+const postHtml = existsSync(resolve(DIST, `blog/${POST_SLUG}/index.html`)) ? read(`blog/${POST_SLUG}/index.html`) : '';
+check('blog post has Article JSON-LD', postHtml.includes('"@type": "Article"') && postHtml.includes('DSpark'), 'post metadata');
+check('sitemap includes blog index and post', locs.some(l => l.endsWith('/blog/')) && locs.some(l => l.includes(`/blog/${POST_SLUG}/`)), 'blog in sitemap');
 
 // --- well-known agent skill (agentskills.io discovery 0.2.0) ---
 const skillIndex = JSON.parse(read('.well-known/agent-skills/index.json'));

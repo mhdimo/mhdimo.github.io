@@ -28,6 +28,10 @@ test('parses post metadata and renders GitHub-Flavored Markdown', () => {
     'auto value = decode();',
     '```',
     '',
+    '| Metric | Value |',
+    '| --- | --- |',
+    '| Tokens/s | 2.29× |',
+    '',
   ].join('\n');
 
   const post = parsePost(source, 'systems-note.md');
@@ -36,6 +40,10 @@ test('parses post metadata and renders GitHub-Flavored Markdown', () => {
   assert.deepEqual(post.tags, ['LLM', 'Systems']);
   assert.match(post.html, /<h2[^>]*>Heading<\/h2>/);
   assert.match(post.html, /<code class="language-cpp">/);
+  assert.match(
+    post.html,
+    /<div class="table-scroll" tabindex="0">\s*<table>[\s\S]*<\/table>\s*<\/div>/,
+  );
 });
 
 test('rejects missing required metadata and unsafe slugs', () => {

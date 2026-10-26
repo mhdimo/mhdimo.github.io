@@ -534,11 +534,29 @@ html.dark .hljs-name {
   color: #38bdf8;
 }
 
+.markdown-body .table-scroll {
+  margin: 2rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .markdown-body table {
   width: 100%;
   border-collapse: collapse;
   margin: 2rem 0;
   font-size: 0.9rem;
+}
+
+.markdown-body .table-scroll table {
+  margin: 0;
+}
+
+/* Below this width, let the table keep its columns and scroll instead of
+   squeezing six benchmark columns into the prose measure. */
+@media (max-width: 720px) {
+  .markdown-body .table-scroll table {
+    min-width: max-content;
+  }
 }
 
 .markdown-body th,

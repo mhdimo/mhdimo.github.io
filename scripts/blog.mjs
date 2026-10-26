@@ -117,6 +117,9 @@ export function parsePost(source, filename = 'post.md') {
     /(<img\s+[^>]*?src=")(?:\.\/)?([^"/:][^"]*)(")/g,
     `$1/blog/${slug}/$2$3`
   );
+  // Wide GFM tables scroll inside their own box instead of overflowing the page.
+  html = html.replace(/<table>/g, '<div class="table-scroll" tabindex="0">\n<table>');
+  html = html.replace(/<\/table>/g, '</table>\n</div>');
 
   return {
     title: meta.title,
