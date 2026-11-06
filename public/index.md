@@ -15,21 +15,21 @@ Markdown mirror of https://mhdimo.github.io/ — the HTML page is canonical. Age
 
 ### vLLM Project — Open Source Contributor (Jul 2026 - Present, Open Source)
 
-Contributed to 20+ merged PRs in the vLLM Metal backend, spanning speculative decoding, paged KV-cache management, model compatibility, sampling, and memory management for Apple Silicon inference.
-Implemented DSpark speculative decoding for the vLLM Metal backend, including Qwen3 model integration, scheduler-owned KV-cache management, paged execution, Markov drafting, prefix caching, validation, and serving benchmarks.
+Contributed to 30+ merged PRs in the vLLM Metal backend, covering speculative decoding, paged KV-cache management, sampling, and memory management for Apple Silicon inference.
+Implemented DSpark — DeepSeek's speculative decoding method — for the Metal backend: scheduler-owned paged KV, Markov drafting, and prefix caching.
 Optimized speculative decoding by eliminating redundant KV re-ingestion and chunking cold draft-KV ingestion: 31× faster 8K first-propose latency (3.47s → 112ms), 2.1× end-to-end latency (64.0 → 30.8 ms/token), 50% less steady-state KV ingestion, and 48% lower DSpark draft-weight memory (4.42 → 2.29 GiB).
 
 ### Amazon — Software Development Engineer Intern (Jan 2026 - Jul 2026, Berlin, Germany)
 
 Engineered a full-stack embedding search and visualization platform over 50M embeddings, with PCA/UMAP visualization and sub-5ms K-Nearest-Neighbours queries, accelerating Music recommender experimentation.
 Designed a batch ML data pipeline for embedding metadata hydration and model indexing across S3, ECS, and OpenSearch, enabling automated weekly model updates.
-Built evaluation workflows measuring marketplace performance with Recall, NDCG, Precision, and triplet accuracy, alongside a FastAPI backend and CloudWatch monitoring.
+Automated the weekend runs that build the marketplace evaluation datasets and compute Recall, NDCG, Precision, and triplet accuracy, cutting model evaluation from days to hours with no manual runs — with a FastAPI backend and CloudWatch monitoring.
 
-### KBDfans (Partner) — Firmware Lead & Embedded Software Engineer (Mar 2024 - Dec 2025, Changzhou, Jiangsu, China)
+### KBDfans (Partner) — Technical Lead (Mar 2024 - Dec 2025, Changzhou, Jiangsu, China)
 
-Led firmware and hardware development for the Zellia Hall Effect project (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with enhanced modularity and multi-layout keyboard support, designed in KiCad 8.0.
-Achieved <0.28 ms input latency at a 106 kHz scan rate by decoupling signal acquisition and processing, with a custom 7.5 Mbps UART protocol for high-throughput multi-MCU synchronization.
-Offloaded ADC normalization and calibration to slave MCUs, reducing master CPU load by 90%.
+Led firmware and hardware development for the Zellia Hall Effect keyboard project at KBDfans (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with multi-layout keyboard support, designed in KiCad 8.0.
+Achieved under 0.28 ms input latency at a 106 kHz scan rate by decoupling signal acquisition from processing, with a custom 7.5 Mbps UART protocol for multi-MCU synchronization.
+Offloaded ADC normalization and calibration to the slave MCUs, cutting master-MCU CPU load by 90%.
 
 ## Education
 
@@ -44,10 +44,10 @@ Coursework: Applied Linear Algebra for AI, Calculus, Software Security.
 ## Technical Skills
 
 - Languages: C, C++, Rust, Python, TypeScript, Java, SQL
-- ML Systems: vLLM, MLX (custom Metal kernels), PyTorch, Metal/MPS backends, Speculative decoding, Quantization, KV-cache optimization, Embeddings, Recommender systems, DQN
+- ML Systems: vLLM, CUDA, MLX (custom Metal kernels), PyTorch, Metal/MPS backends, Speculative decoding, Quantization, KV-cache optimization, Embeddings, Recommender systems, DQN
 - LLM Tooling: MCP, Multi-provider LLM APIs, AI-SDK, Claude Code
-- Systems & Data: Linux, Docker, AWS, REST APIs, Kafka, PySpark, OpenSearch, Parquet, Pandas, NumPy
-- Embedded & Web: ARM Cortex-M, KiCad, USB/WebUSB, FastAPI, Node.js, SvelteKit, React
+- Systems & Data: Linux, Docker, AWS (S3, ECS, CloudWatch), REST APIs, Kafka, PySpark, OpenSearch, Parquet, Pandas, NumPy
+- Embedded & Web: ARM Cortex-M, SPI/UART, KiCad, USB/WebUSB, DWT profiling, FastAPI, Node.js, SvelteKit, React
 
 ## Projects (featured repositories)
 

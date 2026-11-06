@@ -93,7 +93,7 @@ export const SKILLS_DATA = [
   },
   {
     category: "ML Systems",
-    items: ["vLLM", "MLX (custom Metal kernels)", "PyTorch", "Metal/MPS backends", "Speculative decoding", "Quantization", "KV-cache optimization", "Embeddings", "Recommender systems", "DQN"]
+    items: ["vLLM", "CUDA", "MLX (custom Metal kernels)", "PyTorch", "Metal/MPS backends", "Speculative decoding", "Quantization", "KV-cache optimization", "Embeddings", "Recommender systems", "DQN"]
   },
   {
     category: "LLM Tooling",
@@ -101,11 +101,11 @@ export const SKILLS_DATA = [
   },
   {
     category: "Systems & Data",
-    items: ["Linux", "Docker", "AWS", "REST APIs", "Kafka", "PySpark", "OpenSearch", "Parquet", "Pandas", "NumPy"]
+    items: ["Linux", "Docker", "AWS (S3, ECS, CloudWatch)", "REST APIs", "Kafka", "PySpark", "OpenSearch", "Parquet", "Pandas", "NumPy"]
   },
   {
     category: "Embedded & Web",
-    items: ["ARM Cortex-M", "KiCad", "USB/WebUSB", "FastAPI", "Node.js", "SvelteKit", "React"]
+    items: ["ARM Cortex-M", "SPI/UART", "KiCad", "USB/WebUSB", "DWT profiling", "FastAPI", "Node.js", "SvelteKit", "React"]
   }
 ];
 
@@ -132,7 +132,7 @@ export const WORK_DATA: ExperienceItem[] = [
     organization: "vLLM Project",
     location: "Open Source",
     period: "Jul 2026 - Present",
-    description: "Contributed to 20+ merged PRs in the vLLM Metal backend, spanning speculative decoding, paged KV-cache management, model compatibility, sampling, and memory management for Apple Silicon inference.\nImplemented DSpark speculative decoding for the vLLM Metal backend, including Qwen3 model integration, scheduler-owned KV-cache management, paged execution, Markov drafting, prefix caching, validation, and serving benchmarks.\nOptimized speculative decoding by eliminating redundant KV re-ingestion and chunking cold draft-KV ingestion: 31× faster 8K first-propose latency (3.47s → 112ms), 2.1× end-to-end latency (64.0 → 30.8 ms/token), 50% less steady-state KV ingestion, and 48% lower DSpark draft-weight memory (4.42 → 2.29 GiB).",
+    description: "Contributed to 30+ merged PRs in the vLLM Metal backend, covering speculative decoding, paged KV-cache management, sampling, and memory management for Apple Silicon inference.\nImplemented DSpark — DeepSeek's speculative decoding method — for the Metal backend: scheduler-owned paged KV, Markov drafting, and prefix caching.\nOptimized speculative decoding by eliminating redundant KV re-ingestion and chunking cold draft-KV ingestion: 31× faster 8K first-propose latency (3.47s → 112ms), 2.1× end-to-end latency (64.0 → 30.8 ms/token), 50% less steady-state KV ingestion, and 48% lower DSpark draft-weight memory (4.42 → 2.29 GiB).",
     logo: 'https://avatars.githubusercontent.com/u/136984999?v=4',
     logoTile: 'white',
   },
@@ -141,16 +141,16 @@ export const WORK_DATA: ExperienceItem[] = [
     organization: "Amazon",
     location: "Berlin, Germany",
     period: "Jan 2026 - Jul 2026",
-    description: "Engineered a full-stack embedding search and visualization platform over 50M embeddings, with PCA/UMAP visualization and sub-5ms K-Nearest-Neighbours queries, accelerating Music recommender experimentation.\nDesigned a batch ML data pipeline for embedding metadata hydration and model indexing across S3, ECS, and OpenSearch, enabling automated weekly model updates.\nBuilt evaluation workflows measuring marketplace performance with Recall, NDCG, Precision, and triplet accuracy, alongside a FastAPI backend and CloudWatch monitoring.",
+    description: "Engineered a full-stack embedding search and visualization platform over 50M embeddings, with PCA/UMAP visualization and sub-5ms K-Nearest-Neighbours queries, accelerating Music recommender experimentation.\nDesigned a batch ML data pipeline for embedding metadata hydration and model indexing across S3, ECS, and OpenSearch, enabling automated weekly model updates.\nAutomated the weekend runs that build the marketplace evaluation datasets and compute Recall, NDCG, Precision, and triplet accuracy, cutting model evaluation from days to hours with no manual runs — with a FastAPI backend and CloudWatch monitoring.",
     logo: '/images/amazon-logo.jpg',
     logoTile: 'white',
   },
   {
-    position: "Firmware Lead & Embedded Software Engineer",
+    position: "Technical Lead",
     organization: "KBDfans (Partner)",
     location: "Changzhou, Jiangsu, China",
     period: "Mar 2024 - Dec 2025",
-    description: "Led firmware and hardware development for the Zellia Hall Effect project (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with enhanced modularity and multi-layout keyboard support, designed in KiCad 8.0.\nAchieved <0.28 ms input latency at a 106 kHz scan rate by decoupling signal acquisition and processing, with a custom 7.5 Mbps UART protocol for high-throughput multi-MCU synchronization.\nOffloaded ADC normalization and calibration to slave MCUs, reducing master CPU load by 90%.",
+    description: "Led firmware and hardware development for the Zellia Hall Effect keyboard project at KBDfans (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with multi-layout keyboard support, designed in KiCad 8.0.\nAchieved under 0.28 ms input latency at a 106 kHz scan rate by decoupling signal acquisition from processing, with a custom 7.5 Mbps UART protocol for multi-MCU synchronization.\nOffloaded ADC normalization and calibration to the slave MCUs, cutting master-MCU CPU load by 90%.",
     logo: '/images/kbdfans-logo.png',
     logoTile: 'black',
   }
