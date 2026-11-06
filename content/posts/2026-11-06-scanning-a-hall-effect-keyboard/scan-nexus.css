@@ -1,0 +1,311 @@
+/* System figure for the "Scaling out" section of the Hall effect keyboard post.
+   One master AT32F405 and five AT32F423 slaves, the five 6 Mbaud UART links
+   between them, and the USB link to the host. */
+
+figure.zellia-nexus {
+  --nexus-surface: #fcfcfb;
+  --nexus-fg: #0b0b0b;
+  --nexus-secondary: #52514e;
+  --nexus-muted: #898781;
+  --nexus-grid: #e1e0d9;
+  --nexus-border: rgba(11, 11, 11, 0.1);
+  --nexus-accent: #b06a00;
+  --nexus-accent-soft: rgba(176, 106, 0, 0.14);
+  --nexus-accent-line: rgba(176, 106, 0, 0.45);
+  --nexus-panel: #f0efe9;
+  --nexus-key: #f0efe9;
+  --nexus-key-live: rgba(176, 106, 0, 0.18);
+  --nexus-key-trail: rgba(176, 106, 0, 0.07);
+  --nexus-wash: rgba(128, 128, 128, 0.1);
+
+  position: relative;
+  box-sizing: border-box;
+  margin: 2.25rem 0;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--nexus-surface);
+  color: var(--nexus-fg);
+  border: 1px solid var(--nexus-border);
+  border-radius: 12px;
+  text-align: left;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+html.dark figure.zellia-nexus {
+  --nexus-surface: #1a1a19;
+  --nexus-fg: #ffffff;
+  --nexus-secondary: #c3c2b7;
+  --nexus-muted: #898781;
+  --nexus-grid: #383835;
+  --nexus-border: rgba(255, 255, 255, 0.1);
+  --nexus-accent: #ffb000;
+  --nexus-accent-soft: rgba(255, 176, 0, 0.16);
+  --nexus-accent-line: rgba(255, 176, 0, 0.55);
+  --nexus-panel: #262624;
+  --nexus-key: #2b2b29;
+  --nexus-key-live: rgba(255, 176, 0, 0.22);
+  --nexus-key-trail: rgba(255, 176, 0, 0.08);
+  --nexus-wash: rgba(180, 180, 180, 0.12);
+  box-shadow: none;
+}
+
+figure.zellia-nexus *,
+figure.zellia-nexus *::before,
+figure.zellia-nexus *::after {
+  box-sizing: border-box;
+}
+
+figure.zellia-nexus .zellia-nexus__eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nexus-muted);
+}
+
+figure.zellia-nexus .zellia-nexus__title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--nexus-fg);
+}
+
+figure.zellia-nexus .zellia-nexus__subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--nexus-secondary);
+}
+
+.zellia-nexus__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 16px 0 8px;
+}
+
+.zellia-nexus__segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--nexus-border);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.zellia-nexus__segmented button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nexus-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  padding: 5px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.zellia-nexus__segmented button:hover {
+  color: var(--nexus-fg);
+  background: var(--nexus-wash);
+}
+
+.zellia-nexus__segmented button[aria-pressed="true"] {
+  color: var(--nexus-fg);
+  background: var(--nexus-wash);
+  box-shadow: inset 0 0 0 1px var(--nexus-border);
+}
+
+.zellia-nexus__segmented button:focus-visible {
+  outline: 2px solid var(--nexus-accent);
+  outline-offset: 1px;
+}
+
+.zellia-nexus__hint {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--nexus-muted);
+}
+
+.zellia-nexus__diagram {
+  position: relative;
+  margin: 4px 0 0;
+}
+
+.zellia-nexus__diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Diagram parts ------------------------------------------------------- */
+
+.zn-link {
+  fill: none;
+  stroke: var(--nexus-grid);
+  stroke-width: 1.5;
+}
+
+.zn-link--usb {
+  stroke: var(--nexus-accent-line);
+}
+
+.zn-link-label {
+  font-size: 8.5px;
+  fill: var(--nexus-muted);
+  letter-spacing: 0.03em;
+}
+
+.zn-node {
+  fill: var(--nexus-panel);
+  stroke: var(--nexus-grid);
+  stroke-width: 1;
+  transition: stroke 140ms ease, fill 140ms ease;
+}
+
+.zn-node--master {
+  fill: var(--nexus-surface);
+}
+
+.zn-node.is-active {
+  stroke: var(--nexus-accent);
+  fill: var(--nexus-accent-soft);
+}
+
+.zn-title {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  fill: var(--nexus-fg);
+}
+
+.zn-sub {
+  font-size: 9px;
+  fill: var(--nexus-muted);
+}
+
+.zn-block-label {
+  font-size: 9.5px;
+  fill: var(--nexus-secondary);
+}
+
+.zn-key {
+  fill: transparent;
+  stroke: var(--nexus-grid);
+  stroke-width: 1;
+}
+
+.zn-key.is-mapped {
+  fill: var(--nexus-grid);
+}
+
+.zn-key.is-live {
+  fill: var(--nexus-accent);
+  stroke: var(--nexus-accent);
+}
+
+/* The keyboard ---------------------------------------------------------- */
+
+/* The five regions of the board, one per slave. The regions interleave
+   across the keys instead of sitting in blocks, so the keyboard is striped. */
+.zn-r0 { --zn-fill: #4a90d9; --zn-trail: rgba(74, 144, 217, 0.16); }
+.zn-r1 { --zn-fill: #35a08f; --zn-trail: rgba(53, 160, 143, 0.16); }
+.zn-r2 { --zn-fill: #8f6fd0; --zn-trail: rgba(143, 111, 208, 0.16); }
+.zn-r3 { --zn-fill: #d2685f; --zn-trail: rgba(210, 104, 95, 0.16); }
+.zn-r4 { --zn-fill: #7f9e3c; --zn-trail: rgba(127, 158, 60, 0.16); }
+
+.zn-cap {
+  fill: var(--nexus-key);
+  stroke: var(--nexus-grid);
+  stroke-width: 1;
+  transition: fill 140ms ease;
+}
+
+.zn-cap.is-trail {
+  fill: var(--zn-trail);
+  stroke: var(--nexus-grid);
+}
+
+.zn-cap.is-live {
+  fill: var(--zn-fill);
+  stroke: var(--zn-fill);
+}
+
+/* The key that is held down, past its actuation point. */
+.zn-cap.is-pressed {
+  fill: var(--nexus-accent);
+  stroke: var(--nexus-accent);
+}
+
+.zn-readout {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nexus-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.zn-packet {
+  fill: var(--nexus-accent);
+}
+
+.zn-packet--usb {
+  fill: var(--nexus-fg);
+}
+
+.zn-badge {
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: var(--nexus-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.zn-count {
+  font-size: 9px;
+  fill: var(--nexus-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.zn-caption {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--nexus-muted);
+}
+
+.zn-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--nexus-muted);
+}
+
+.zn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zn-node,
+  .zn-cap {
+    transition: none;
+  }
+}

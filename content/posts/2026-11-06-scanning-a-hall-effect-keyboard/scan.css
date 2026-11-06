@@ -1,0 +1,401 @@
+/* Interactive scan figure for the "Scanning a Hall Effect Keyboard" post.
+   Shows one sweep of the Zellia TKL analog matrix: which keys sit behind the
+   CD74HC4067 at each of the 16 multiplexer positions, and which ADC line is
+   being converted. Data is generated from the firmware by
+   scripts/zellia-scan-map.mjs. */
+
+figure.zellia-scan {
+  --scan-surface: #fcfcfb;
+  --scan-fg: #0b0b0b;
+  --scan-secondary: #52514e;
+  --scan-muted: #898781;
+  --scan-grid: #e1e0d9;
+  --scan-border: rgba(11, 11, 11, 0.1);
+  --scan-accent: #b06a00;
+  --scan-accent-soft: rgba(176, 106, 0, 0.16);
+  --scan-accent-line: rgba(176, 106, 0, 0.45);
+  --scan-key: #f0efe9;
+  --scan-key-live: rgba(176, 106, 0, 0.18);
+  --scan-key-trail: rgba(176, 106, 0, 0.07);
+  --scan-key-pressed: #b06a00;
+  --scan-wash: rgba(128, 128, 128, 0.1);
+
+  position: relative;
+  box-sizing: border-box;
+  margin: 2.25rem 0;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--scan-surface);
+  color: var(--scan-fg);
+  border: 1px solid var(--scan-border);
+  border-radius: 12px;
+  text-align: left;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+html.dark figure.zellia-scan {
+  --scan-surface: #1a1a19;
+  --scan-fg: #ffffff;
+  --scan-secondary: #c3c2b7;
+  --scan-muted: #898781;
+  --scan-grid: #383835;
+  --scan-border: rgba(255, 255, 255, 0.1);
+  --scan-accent: #ffb000;
+  --scan-accent-soft: rgba(255, 176, 0, 0.18);
+  --scan-accent-line: rgba(255, 176, 0, 0.55);
+  --scan-key: #2b2b29;
+  --scan-key-live: rgba(255, 176, 0, 0.22);
+  --scan-key-trail: rgba(255, 176, 0, 0.08);
+  --scan-key-pressed: #ffb000;
+  --scan-wash: rgba(180, 180, 180, 0.12);
+  box-shadow: none;
+}
+
+figure.zellia-scan *,
+figure.zellia-scan *::before,
+figure.zellia-scan *::after {
+  box-sizing: border-box;
+}
+
+figure.zellia-scan .zellia-scan__eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--scan-muted);
+}
+
+figure.zellia-scan .zellia-scan__title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--scan-fg);
+}
+
+figure.zellia-scan .zellia-scan__subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--scan-secondary);
+}
+
+/* Controls ------------------------------------------------------------- */
+
+.zellia-scan__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 16px 0 12px;
+}
+
+.zellia-scan__segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--scan-border);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.zellia-scan__segmented button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--scan-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  padding: 5px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.zellia-scan__segmented button:hover {
+  color: var(--scan-fg);
+  background: var(--scan-wash);
+}
+
+.zellia-scan__segmented button[aria-pressed="true"] {
+  color: var(--scan-fg);
+  background: var(--scan-wash);
+  box-shadow: inset 0 0 0 1px var(--scan-border);
+}
+
+.zellia-scan__segmented button:focus-visible {
+  outline: 2px solid var(--scan-accent);
+  outline-offset: 1px;
+}
+
+.zellia-scan__hint {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--scan-muted);
+}
+
+/* Signal chain --------------------------------------------------------- */
+
+.zellia-scan__chain {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.zellia-scan__block {
+  flex: 1 1 0;
+  min-width: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--scan-grid);
+  border-radius: 8px;
+  background: transparent;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.zellia-scan__block-name {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--scan-secondary);
+}
+
+.zellia-scan__block-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--scan-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.zellia-scan__block.is-active {
+  border-color: var(--scan-accent-line);
+  background: var(--scan-accent-soft);
+}
+
+.zellia-scan__block.is-active .zellia-scan__block-name {
+  color: var(--scan-fg);
+}
+
+.zellia-scan__arrow {
+  flex: none;
+  align-self: center;
+  font-size: 11px;
+  color: var(--scan-muted);
+}
+
+/* Keyboard ------------------------------------------------------------- */
+
+.zellia-scan__board {
+  position: relative;
+}
+
+.zellia-scan__board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.zellia-scan__key {
+  fill: var(--scan-key);
+  stroke: var(--scan-grid);
+  stroke-width: 1;
+  transition: fill 140ms ease;
+}
+
+.zellia-scan__key.is-trail {
+  fill: var(--scan-key-trail);
+  stroke: var(--scan-grid);
+}
+
+.zellia-scan__key.is-live {
+  fill: var(--scan-key-live);
+  stroke: var(--scan-accent-line);
+}
+
+.zellia-scan__key.is-pressed {
+  fill: var(--scan-key-pressed);
+  stroke: var(--scan-key-pressed);
+}
+
+/* The eight channels of the current position --------------------------- */
+
+.zellia-scan__channels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.zellia-scan__channel-label {
+  display: block;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  color: var(--scan-muted);
+}
+
+.zellia-scan__channel-net {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  color: var(--scan-secondary);
+}
+
+.zellia-scan__channel-bar {
+  display: block;
+  height: 4px;
+  margin: 4px 0 3px;
+  border-radius: 2px;
+  background: var(--scan-grid);
+  overflow: hidden;
+}
+
+.zellia-scan__channel-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--scan-accent);
+  transition: width 90ms linear;
+}
+
+.zellia-scan__channel-value {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--scan-secondary);
+}
+
+.zellia-scan__channel.is-empty .zellia-scan__channel-value {
+  color: var(--scan-muted);
+}
+
+/* Readout -------------------------------------------------------------- */
+
+.zellia-scan__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 1px;
+  margin: 12px 0 0;
+  background: var(--scan-grid);
+  border: 1px solid var(--scan-grid);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.zellia-scan__stat {
+  padding: 8px 10px;
+  background: var(--scan-surface);
+}
+
+.zellia-scan__stat dt {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--scan-muted);
+}
+
+.zellia-scan__stat dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--scan-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.zellia-scan__stat dd.is-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.zellia-scan__stat dd.is-live {
+  color: var(--scan-accent);
+}
+
+figure.zellia-scan .zellia-scan__caption {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--scan-muted);
+}
+
+/* Legend and notes ----------------------------------------------------- */
+
+.zellia-scan__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--scan-grid);
+}
+
+.zellia-scan__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--scan-secondary);
+}
+
+.zellia-scan__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--scan-grid);
+}
+
+.zellia-scan__swatch--live {
+  background: var(--scan-key-live);
+  border-color: var(--scan-accent-line);
+}
+
+.zellia-scan__swatch--pressed {
+  background: var(--scan-key-pressed);
+  border-color: var(--scan-key-pressed);
+}
+
+figure.zellia-scan .zellia-scan__note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--scan-muted);
+}
+
+.zellia-scan__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zellia-scan__key,
+  .zellia-scan__block,
+  .zellia-scan__meter span {
+    transition: none;
+  }
+}
