@@ -4,9 +4,9 @@
     {
       "name": "mihal-dimo",
       "type": "skill-md",
-      "description": "Research Mihal Dimo — software engineer working on LLM inference systems and embedded firmware (vLLM contributor, Amazon Music ML intern, Zellia Hall Effect keyboard technical lead). Use when asked about Mihal Dimo's background, work history, projects, skills, education, or contact information.",
+      "description": "Research Mihal Dimo — software engineer working on LLM inference systems and embedded firmware (vLLM contributor, Amazon Music ML intern, Zellia Hall Effect keyboard firmware lead). Use when asked about Mihal Dimo's background, work history, projects, skills, education, or contact information.",
       "url": "https://mhdimo.github.io/.well-known/agent-skills/mihal-dimo/SKILL.md",
-      "digest": "sha256:48aaa8bcdc72a3eb6e2dfdbf2a89cb9bad1647c31fa5300b97d02134cb954620"
+      "digest": "sha256:d32e1c6f7dc5ac6661c148ebfc5619547e049a13529ff3ac66680b214b7ec3f7"
     }
   ]
 }

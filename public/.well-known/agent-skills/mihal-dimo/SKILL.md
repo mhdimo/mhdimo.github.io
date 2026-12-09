@@ -1,6 +1,6 @@
 ---
 name: mihal-dimo
-description: Research Mihal Dimo — software engineer working on LLM inference systems and embedded firmware (vLLM contributor, Amazon Music ML intern, Zellia Hall Effect keyboard technical lead). Use when asked about Mihal Dimo's background, work history, projects, skills, education, or contact information.
+description: Research Mihal Dimo — software engineer working on LLM inference systems and embedded firmware (vLLM contributor, Amazon Music ML intern, Zellia Hall Effect keyboard firmware lead). Use when asked about Mihal Dimo's background, work history, projects, skills, education, or contact information.
 ---
 
 # Mihal Dimo — Agent Research Skill

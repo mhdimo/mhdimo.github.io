@@ -53,7 +53,7 @@ export const REPO_FALLBACKS: GithubRepo[] = [
   {
     id: 3,
     name: 'Zellia80-HE',
-    description: 'Firmware for the Zellia Hall Effect keyboard project at KBDfans — technical lead for firmware and hardware development, five AT32 MCUs with parallel ADCs at 106 kHz scan rate.',
+    description: 'Firmware for the Zellia Hall Effect keyboard project at KBDfans — firmware lead on the five-AT32-MCU distributed system with parallel ADCs at a 106 kHz scan rate.',
     html_url: `https://github.com/${GITHUB_USERNAME}/Zellia80-HE`,
     stargazers_count: 24,
     language: 'C',
@@ -89,11 +89,11 @@ export const SOCIAL_LINKS = {
 export const SKILLS_DATA = [
   {
     category: "Languages",
-    items: ["C", "C++", "Rust", "Python", "TypeScript", "Java", "SQL"]
+    items: ["C", "C++ (C++20)", "Rust", "Python", "TypeScript", "Java", "SQL"]
   },
   {
     category: "ML Systems",
-    items: ["vLLM", "CUDA", "MLX (custom Metal kernels)", "PyTorch", "Metal/MPS backends", "Speculative decoding", "Quantization", "KV-cache optimization", "Embeddings", "Recommender systems", "DQN"]
+    items: ["vLLM", "CUDA", "CUDA Graphs", "Nsight Compute/Systems", "MLX (custom Metal kernels)", "PyTorch", "Metal/MPS backends", "Speculative decoding", "Quantization", "KV-cache optimization", "Embeddings", "Recommender systems", "DQN"]
   },
   {
     category: "LLM Tooling",
@@ -101,11 +101,11 @@ export const SKILLS_DATA = [
   },
   {
     category: "Systems & Data",
-    items: ["Linux", "Docker", "AWS (S3, ECS, CloudWatch)", "REST APIs", "Kafka", "PySpark", "OpenSearch", "Parquet", "Pandas", "NumPy"]
+    items: ["Linux", "Docker", "CMake", "Git", "AWS (S3, ECS, CloudWatch, CodePipeline)", "REST APIs", "Kafka", "PySpark", "OpenSearch", "Parquet", "Pandas", "NumPy"]
   },
   {
     category: "Embedded & Web",
-    items: ["ARM Cortex-M", "SPI/UART", "KiCad", "USB/WebUSB", "DWT profiling", "FastAPI", "Node.js", "SvelteKit", "React"]
+    items: ["ARM Cortex-M", "DMA", "SPI/UART", "KiCad", "USB/WebUSB", "DWT profiling", "FastAPI", "Node.js", "SvelteKit", "React"]
   }
 ];
 
@@ -115,7 +115,7 @@ export const EDUCATION_DATA: ExperienceItem[] = [
     organization: "University of Catania",
     location: "Catania, Italy",
     period: "Sep 2021 - Jun 2027 (Expected)",
-    description: "Coursework: Embedded systems, Algorithm \& Data Structures, Linear Algebra."
+    description: "Coursework: Algorithms \& Data Structures, Natural Language Processing, Embedded Systems."
   },
   {
     position: "Bachelor's of Science in Computer Science — Erasmus+ Exchange",
@@ -141,16 +141,16 @@ export const WORK_DATA: ExperienceItem[] = [
     organization: "Amazon",
     location: "Berlin, Germany",
     period: "Jan 2026 - Jul 2026",
-    description: "Engineered a full-stack embedding search and visualization platform over 50M embeddings, with PCA/UMAP visualization and sub-5ms K-Nearest-Neighbours queries, accelerating Music recommender experimentation.\nDesigned a batch ML data pipeline for embedding metadata hydration and model indexing across S3, ECS, and OpenSearch, enabling automated weekly model updates.\nAutomated the weekend runs that build the marketplace evaluation datasets and compute Recall, NDCG, Precision, and triplet accuracy, cutting model evaluation from days to hours with no manual runs — with a FastAPI backend and CloudWatch monitoring.",
+    description: "Engineered a full-stack embedding search and visualization platform over 50M embeddings, with PCA/UMAP visualization and sub-5ms K-Nearest-Neighbours queries, accelerating Music recommender experimentation.\nAutomated the weekend runs that build the marketplace evaluation datasets and compute Recall, NDCG, Precision, and triplet accuracy, reducing evaluation turnaround from 3 days to overnight with no manual runs.\nDesigned and deployed weekly embedding ingestion and indexing pipelines using AWS S3, ECS, and OpenSearch, with a FastAPI backend and CloudWatch monitoring.",
     logo: '/images/amazon-logo.jpg',
     logoTile: 'white',
   },
   {
-    position: "Technical Lead",
+    position: "Firmware Lead & Embedded Software Engineer",
     organization: "KBDfans (Partner)",
     location: "Changzhou, Jiangsu, China",
     period: "Mar 2024 - Dec 2025",
-    description: "Led firmware and hardware development for the Zellia Hall Effect keyboard project at KBDfans (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with multi-layout keyboard support, designed in KiCad 8.0.\nAchieved under 0.28 ms input latency at a 106 kHz scan rate by decoupling signal acquisition from processing, with a custom 7.5 Mbps UART protocol for multi-MCU synchronization.\nOffloaded ADC normalization and calibration to the slave MCUs, cutting master-MCU CPU load by 90%.",
+    description: "Led firmware and hardware development for the Zellia Hall Effect keyboard project at KBDfans (team of five C/C++ engineers): a distributed embedded system across five AT32 MCUs with multi-layout keyboard support and PCBs designed in KiCad 8.0.\nAchieved 0.28 ms input latency at a 106 kHz scan rate through parallelized signal acquisition, with a custom 7.5 Mbps UART protocol for multi-MCU synchronization.\nReduced master-MCU CPU load by 90% by offloading ADC normalization and calibration to the slave MCUs.",
     logo: '/images/kbdfans-logo.png',
     logoTile: 'black',
   }
