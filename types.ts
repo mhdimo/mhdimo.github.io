@@ -9,11 +9,11 @@ export interface GithubRepo {
 }
 
 export enum SectionId {
-  Home = 'home',
-  About = 'about',
-  School = 'school',
-  Work = 'work',
-  Projects = 'projects'
+  Home = "home",
+  About = "about",
+  School = "school",
+  Work = "work",
+  Projects = "projects",
 }
 
 export interface ExperienceItem {
@@ -25,5 +25,5 @@ export interface ExperienceItem {
   /** Company brand mark URL, shown as a tile next to the organization. */
   logo?: string;
   /** Tile background the logo reads best on (its baked-in background or contrast). */
-  logoTile?: 'white' | 'black';
+  logoTile?: "white" | "black";
 }

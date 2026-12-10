@@ -43,19 +43,17 @@ const html = read('index.html');
 const text = visibleText(html);
 check('raw HTML has exactly one <h1>', (html.match(/<h1/g) || []).length === 1, `count=${(html.match(/<h1/g) || []).length}`);
 check('raw HTML has 500+ chars of text', text.length >= 500, `chars=${text.length}`);
-const FEATURED = ['ai-sdk-cpp', 'deepseek-code', 'vllm-metal', 'Zellia80-HE', 'qwen38-h100-lab', 'inference-engine'];
-check('raw HTML shows all 6 featured projects', FEATURED.every(name => html.includes(name)), `missing=${FEATURED.filter(n => !html.includes(n)).join(',') || 'none'}`);
-// Star-descending fallback order: vllm-metal 1823 > ai-sdk-cpp 47 > Zellia80-HE 24 >
-// deepseek-code 7 > qwen38-h100-lab 0 = inference-engine 0 (the two zero-star repos
-// tie; REPO_FALLBACKS array order breaks the tie, and Array#sort is stable).
-const STAR_ORDER = ['vllm-metal', 'ai-sdk-cpp', 'Zellia80-HE', 'deepseek-code', 'qwen38-h100-lab', 'inference-engine'];
-const orderIdx = STAR_ORDER.map(n => html.indexOf(n));
-const starOrder = orderIdx.every((v, i) => v >= 0 && (i === 0 || v > orderIdx[i - 1]));
-check('projects ordered by stars (SSR order)', starOrder, `order=${STAR_ORDER.map((n, i) => `${n}@${orderIdx[i]}`).join(' ')}`);
+const FEATURED = ['vllm-metal', 'ai-sdk-cpp', 'inference-engine', 'qwen38-h100-lab', 'Zellia80-HE'];
+check('raw HTML shows all 5 featured projects', FEATURED.every(name => html.includes(name)), `missing=${FEATURED.filter(n => !html.includes(n)).join(',') || 'none'}`);
+// Curated fallback order: the homepage shows FEATURED_REPOS in this exact
+// sequence, independent of star counts.
+const projectsHtml = html.slice(html.indexOf('id="projects"'));
+const orderIdx = FEATURED.map(n => projectsHtml.indexOf(n));
+const curatedOrder = orderIdx.every((v, i) => v >= 0 && (i === 0 || v > orderIdx[i - 1]));
+check('projects in curated order (SSR order)', curatedOrder, `order=${FEATURED.map((n, i) => `${n}@${orderIdx[i]}`).join(' ')}`);
 // Round-4 redesign removed project logos (user decision); the cards must stay
 // text-only. Scope to the projects section — the vLLM avatar legitimately
 // appears in the Experience section as a company logo.
-const projectsHtml = html.slice(html.indexOf('id="projects"'));
 check('project cards are text-only (no images)', !/<img/.test(projectsHtml), 'logos removed per redesign');
 // Experience entries carry their company's brand mark (vLLM, Amazon, KBDfans).
 // Company logos are hosted locally (external signed CDN URLs get blocked in

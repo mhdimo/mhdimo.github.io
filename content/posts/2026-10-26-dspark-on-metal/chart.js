@@ -3,117 +3,117 @@
    each metric so a positive bar always means "better than the async baseline". */
 
 (() => {
-  'use strict';
+  "use strict";
 
-  const NS = 'http://www.w3.org/2000/svg';
+  const NS = "http://www.w3.org/2000/svg";
 
   const SETTINGS = [
     {
-      key: 'bf16-short',
-      label: 'BF16 · short · C1',
-      shortLabel: 'BF16 short C1',
+      key: "bf16-short",
+      label: "BF16 · short · C1",
+      shortLabel: "BF16 short C1",
       eal: 4.0,
     },
     {
-      key: 'q4-short',
-      label: 'Q4 · short · C1',
-      shortLabel: 'Q4 short C1',
+      key: "q4-short",
+      label: "Q4 · short · C1",
+      shortLabel: "Q4 short C1",
       eal: 3.82,
     },
     {
-      key: 'bf16-long',
-      label: 'BF16 · long · C4',
-      shortLabel: 'BF16 long C4',
+      key: "bf16-long",
+      label: "BF16 · long · C4",
+      shortLabel: "BF16 long C4",
       eal: 3.43,
     },
     {
-      key: 'q4-long',
-      label: 'Q4 · long · C4',
-      shortLabel: 'Q4 long C4',
+      key: "q4-long",
+      label: "Q4 · long · C4",
+      shortLabel: "Q4 long C4",
       eal: 3.31,
     },
   ];
 
   const METRICS = {
     throughput: {
-      label: 'Output throughput',
-      better: 'higher',
+      label: "Output throughput",
+      better: "higher",
       ratios: {
-        'bf16-short': 2.29,
-        'q4-short': 1.16,
-        'bf16-long': 1.06,
-        'q4-long': 0.79,
+        "bf16-short": 2.29,
+        "q4-short": 1.16,
+        "bf16-long": 1.06,
+        "q4-long": 0.79,
       },
       domain: [-70, 200],
       ticks: [-40, 0, 40, 80, 120, 160, 200],
       compactTicks: [-40, 0, 40, 120, 200],
-      headline: 'bf16-short',
+      headline: "bf16-short",
     },
     ttft: {
-      label: 'p95 first token',
-      better: 'lower',
+      label: "p95 first token",
+      better: "lower",
       ratios: {
-        'bf16-short': 1.45,
-        'q4-short': 1.0,
-        'bf16-long': 0.91,
-        'q4-long': 0.85,
+        "bf16-short": 1.45,
+        "q4-short": 1.0,
+        "bf16-long": 0.91,
+        "q4-long": 0.85,
       },
       domain: [-80, 45],
       ticks: [-60, -40, -20, 0, 20, 40],
       compactTicks: [-60, -20, 0, 20, 40],
-      headline: 'bf16-short',
+      headline: "bf16-short",
     },
     tpot: {
-      label: 'Mean token time',
-      better: 'lower',
+      label: "Mean token time",
+      better: "lower",
       ratios: {
-        'bf16-short': 0.42,
-        'q4-short': 0.83,
-        'bf16-long': 1.03,
-        'q4-long': 1.6,
+        "bf16-short": 0.42,
+        "q4-short": 0.83,
+        "bf16-long": 1.03,
+        "q4-long": 1.6,
       },
       domain: [-100, 100],
       ticks: [-80, -40, 0, 40, 80],
       compactTicks: [-80, -40, 0, 40, 80],
-      headline: 'bf16-short',
+      headline: "bf16-short",
     },
     completion: {
-      label: 'p95 completion',
-      better: 'lower',
+      label: "p95 completion",
+      better: "lower",
       ratios: {
-        'bf16-short': 0.63,
-        'q4-short': 1.06,
-        'bf16-long': 0.93,
-        'q4-long': 1.07,
+        "bf16-short": 0.63,
+        "q4-short": 1.06,
+        "bf16-long": 0.93,
+        "q4-long": 1.07,
       },
       domain: [-45, 70],
       ticks: [-40, -20, 0, 20, 40, 60],
       compactTicks: [-40, 0, 20, 40, 60],
-      headline: 'bf16-short',
+      headline: "bf16-short",
     },
   };
 
   const LEGEND = [
-    { label: 'Better than baseline', color: '--viz-better' },
-    { label: 'Worse than baseline', color: '--viz-worse' },
+    { label: "Better than baseline", color: "--viz-better" },
+    { label: "Worse than baseline", color: "--viz-worse" },
   ];
 
-  const state = { metric: 'throughput' };
+  const state = { metric: "throughput" };
 
   function init() {
-    const root = document.querySelector('.dspark-viz');
+    const root = document.querySelector(".dspark-viz");
     if (!root) return;
 
-    const chartEl = root.querySelector('.dspark-viz__chart');
-    const plotEl = root.querySelector('.dspark-viz__plot');
-    const tooltipEl = root.querySelector('.dspark-viz__tooltip');
-    const tooltipValueEl = root.querySelector('.dspark-viz__tooltip-value');
-    const tooltipLabelEl = root.querySelector('.dspark-viz__tooltip-label');
-    const tooltipDetailEl = root.querySelector('.dspark-viz__tooltip-detail');
-    const legendEl = root.querySelector('.dspark-viz__legend');
-    const subtitleEl = root.querySelector('.dspark-viz__subtitle');
-    const srEl = root.querySelector('.dspark-viz__sr');
-    const metricButtons = Array.from(root.querySelectorAll('[data-metric]'));
+    const chartEl = root.querySelector(".dspark-viz__chart");
+    const plotEl = root.querySelector(".dspark-viz__plot");
+    const tooltipEl = root.querySelector(".dspark-viz__tooltip");
+    const tooltipValueEl = root.querySelector(".dspark-viz__tooltip-value");
+    const tooltipLabelEl = root.querySelector(".dspark-viz__tooltip-label");
+    const tooltipDetailEl = root.querySelector(".dspark-viz__tooltip-detail");
+    const legendEl = root.querySelector(".dspark-viz__legend");
+    const subtitleEl = root.querySelector(".dspark-viz__subtitle");
+    const srEl = root.querySelector(".dspark-viz__sr");
+    const metricButtons = Array.from(root.querySelectorAll("[data-metric]"));
 
     if (!chartEl || !plotEl || !tooltipEl) return;
 
@@ -122,13 +122,15 @@
     function el(tag, attrs) {
       const node = document.createElementNS(NS, tag);
       if (attrs) {
-        Object.keys(attrs).forEach((name) => node.setAttribute(name, attrs[name]));
+        Object.keys(attrs).forEach((name) =>
+          node.setAttribute(name, attrs[name]),
+        );
       }
       return node;
     }
 
     function changeFor(metric, ratio) {
-      return metric.better === 'higher' ? (ratio - 1) * 100 : (1 - ratio) * 100;
+      return metric.better === "higher" ? (ratio - 1) * 100 : (1 - ratio) * 100;
     }
 
     function signedPct(value) {
@@ -154,8 +156,8 @@
           `L${right},${y + height - radius}`,
           `Q${right},${y + height} ${right - radius},${y + height}`,
           `L${left},${y + height}`,
-          'Z',
-        ].join(' ');
+          "Z",
+        ].join(" ");
       }
 
       return [
@@ -165,8 +167,8 @@
         `L${left},${y + height - radius}`,
         `Q${left},${y + height} ${left + radius},${y + height}`,
         `L${right},${y + height}`,
-        'Z',
-      ].join(' ');
+        "Z",
+      ].join(" ");
     }
 
     function updateChrome(metric) {
@@ -176,23 +178,33 @@
 
     function hideTooltip() {
       tooltipEl.hidden = true;
-      root.classList.remove('has-hover');
+      root.classList.remove("has-hover");
       plotEl
-        .querySelectorAll('.viz-bar.is-hovered')
-        .forEach((bar) => bar.classList.remove('is-hovered'));
+        .querySelectorAll(".viz-bar.is-hovered")
+        .forEach((bar) => bar.classList.remove("is-hovered"));
     }
 
     function showTooltip(data) {
-      const { setting, metric, ratio, change, bar, anchorX, rowTop, rowHeight, barEls } = data;
+      const {
+        setting,
+        metric,
+        ratio,
+        change,
+        bar,
+        anchorX,
+        rowTop,
+        rowHeight,
+        barEls,
+      } = data;
       const rounded = Math.round(change);
       const direction =
         rounded === 0
-          ? 'Same as baseline'
-          : `${signedPct(change)} ${change > 0 ? 'better' : 'worse'} than baseline`;
+          ? "Same as baseline"
+          : `${signedPct(change)} ${change > 0 ? "better" : "worse"} than baseline`;
 
-      root.classList.add('has-hover');
-      barEls.forEach((node) => node.classList.remove('is-hovered'));
-      if (bar) bar.classList.add('is-hovered');
+      root.classList.add("has-hover");
+      barEls.forEach((node) => node.classList.remove("is-hovered"));
+      if (bar) bar.classList.add("is-hovered");
 
       tooltipValueEl.textContent = direction;
       tooltipLabelEl.textContent = `${setting.label} · ${metric.label}`;
@@ -242,40 +254,41 @@
       const height = margin.top + SETTINGS.length * rowHeight + margin.bottom;
       const [domainMin, domainMax] = metric.domain;
       const x = (value) =>
-        margin.left + ((value - domainMin) / (domainMax - domainMin)) * plotWidth;
+        margin.left +
+        ((value - domainMin) / (domainMax - domainMin)) * plotWidth;
       const x0 = x(0);
       const rowsTop = margin.top;
       const rowsBottom = rowsTop + SETTINGS.length * rowHeight;
       const ticks = compact ? metric.compactTicks : metric.ticks;
 
-      const svg = el('svg', {
+      const svg = el("svg", {
         viewBox: `0 0 ${width} ${height}`,
-        width: '100%',
-        role: 'group',
-        'aria-label': `${metric.label}: DSpark change versus the async no-DSpark baseline, by setting. Positive is better.`,
+        width: "100%",
+        role: "group",
+        "aria-label": `${metric.label}: DSpark change versus the async no-DSpark baseline, by setting. Positive is better.`,
       });
-      if (compact) svg.classList.add('viz-compact');
+      if (compact) svg.classList.add("viz-compact");
 
       ticks.forEach((tick) => {
         const tickX = x(tick);
 
         svg.appendChild(
-          el('line', {
+          el("line", {
             x1: tickX,
             x2: tickX,
             y1: rowsTop,
             y2: rowsBottom,
-            class: tick === 0 ? 'viz-axis-line' : 'viz-grid-line',
-          })
+            class: tick === 0 ? "viz-axis-line" : "viz-grid-line",
+          }),
         );
 
-        const label = el('text', {
+        const label = el("text", {
           x: tickX,
           y: rowsBottom + 18,
-          class: 'viz-tick',
-          'text-anchor': 'middle',
+          class: "viz-tick",
+          "text-anchor": "middle",
         });
-        label.textContent = tick === 0 ? '0' : `${tick > 0 ? '+' : ''}${tick}%`;
+        label.textContent = tick === 0 ? "0" : `${tick > 0 ? "+" : ""}${tick}%`;
         svg.appendChild(label);
       });
 
@@ -289,41 +302,41 @@
         const barY = centerY - barHeight / 2;
         const tipX = x(change);
 
-        const rowLabel = el('text', {
+        const rowLabel = el("text", {
           x: margin.left - 12,
           y: centerY + 4,
-          class: `viz-row-label${setting.key === metric.headline ? ' is-headline' : ''}`,
-          'text-anchor': 'end',
+          class: `viz-row-label${setting.key === metric.headline ? " is-headline" : ""}`,
+          "text-anchor": "end",
         });
         rowLabel.textContent = compact ? setting.shortLabel : setting.label;
         svg.appendChild(rowLabel);
 
         let bar = null;
         if (Math.abs(tipX - x0) >= 0.5) {
-          bar = el('path', {
+          bar = el("path", {
             d: hBarPath(x0, tipX, barY, barHeight),
-            class: `viz-bar ${change >= 0 ? 'viz-bar--better' : 'viz-bar--worse'}`,
+            class: `viz-bar ${change >= 0 ? "viz-bar--better" : "viz-bar--worse"}`,
           });
           svg.appendChild(bar);
           barEls.push(bar);
         } else {
           svg.appendChild(
-            el('rect', {
+            el("rect", {
               x: x0 - 1,
               y: barY,
               width: 2,
               height: barHeight,
-              class: 'viz-zero',
-            })
+              class: "viz-zero",
+            }),
           );
         }
 
         if (setting.key === metric.headline) {
-          const valueLabel = el('text', {
+          const valueLabel = el("text", {
             x: change >= 0 ? tipX + 8 : tipX - 8,
             y: centerY + 4,
-            class: 'viz-value-label',
-            'text-anchor': change >= 0 ? 'start' : 'end',
+            class: "viz-value-label",
+            "text-anchor": change >= 0 ? "start" : "end",
           });
           valueLabel.textContent = signedPct(change);
           svg.appendChild(valueLabel);
@@ -332,22 +345,22 @@
         const rounded = Math.round(change);
         const changeText =
           rounded === 0
-            ? 'the same as the async no-DSpark baseline'
+            ? "the same as the async no-DSpark baseline"
             : `${signedPct(change)} ${
-                change > 0 ? 'better' : 'worse'
+                change > 0 ? "better" : "worse"
               } than the async no-DSpark baseline`;
 
-        const hit = el('rect', {
+        const hit = el("rect", {
           x: margin.left,
           y: rowTop,
           width: plotWidth,
           height: rowHeight,
-          class: 'viz-hit',
-          tabindex: '0',
-          focusable: 'true',
-          role: 'img',
-          'aria-label': `${setting.label}, ${metric.label}: ${changeText} (${ratioLabel(
-            ratio
+          class: "viz-hit",
+          tabindex: "0",
+          focusable: "true",
+          role: "img",
+          "aria-label": `${setting.label}, ${metric.label}: ${changeText} (${ratioLabel(
+            ratio,
           )} baseline). EAL ${setting.eal.toFixed(2)}.`,
         });
 
@@ -364,17 +377,17 @@
             barEls,
           });
 
-        hit.addEventListener('pointerenter', (event) => {
-          if (event.pointerType !== 'touch') show();
+        hit.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "touch") show();
         });
-        hit.addEventListener('pointerleave', (event) => {
-          if (event.pointerType !== 'touch') hideTooltip();
+        hit.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "touch") hideTooltip();
         });
-        hit.addEventListener('click', show);
-        hit.addEventListener('focus', show);
-        hit.addEventListener('blur', hideTooltip);
-        hit.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') hit.blur();
+        hit.addEventListener("click", show);
+        hit.addEventListener("focus", show);
+        hit.addEventListener("blur", hideTooltip);
+        hit.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") hit.blur();
         });
 
         svg.appendChild(hit);
@@ -387,11 +400,11 @@
     function buildLegend() {
       legendEl.replaceChildren();
       LEGEND.forEach((entry) => {
-        const item = document.createElement('span');
-        item.className = 'dspark-viz__legend-item';
+        const item = document.createElement("span");
+        item.className = "dspark-viz__legend-item";
 
-        const swatch = document.createElement('span');
-        swatch.className = 'dspark-viz__swatch';
+        const swatch = document.createElement("span");
+        swatch.className = "dspark-viz__swatch";
         swatch.style.background = `var(${entry.color})`;
 
         item.appendChild(swatch);
@@ -401,11 +414,11 @@
     }
 
     metricButtons.forEach((button) => {
-      button.addEventListener('click', () => {
+      button.addEventListener("click", () => {
         if (state.metric === button.dataset.metric) return;
         state.metric = button.dataset.metric;
         metricButtons.forEach((item) =>
-          item.setAttribute('aria-pressed', String(item === button))
+          item.setAttribute("aria-pressed", String(item === button)),
         );
         render();
       });
@@ -414,11 +427,11 @@
     buildLegend();
     render();
 
-    document.addEventListener('pointerdown', (event) => {
+    document.addEventListener("pointerdown", (event) => {
       if (!root.contains(event.target)) hideTooltip();
     });
 
-    if ('ResizeObserver' in window) {
+    if ("ResizeObserver" in window) {
       const observer = new ResizeObserver(() => {
         const width = Math.round(chartEl.clientWidth);
         if (!width || Math.abs(width - lastMeasuredWidth) < 12) return;
@@ -426,15 +439,15 @@
       });
       observer.observe(chartEl);
     } else {
-      window.addEventListener('resize', () => {
+      window.addEventListener("resize", () => {
         const width = Math.round(chartEl.clientWidth);
         if (width && Math.abs(width - lastMeasuredWidth) >= 12) render();
       });
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
   }

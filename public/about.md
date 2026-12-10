@@ -18,4 +18,4 @@ I hold a Bachelor's of Science in Computer Science from the University of Catani
 
 ## Skills
 
-Languages: C, C++ (C++20), Rust, Python, TypeScript, Java, SQL. ML systems: vLLM, CUDA, CUDA Graphs, Nsight Compute/Systems, MLX with custom Metal kernels, PyTorch, Metal/MPS backends, speculative decoding, quantization, KV-cache optimization, embeddings, recommender systems, DQN. LLM tooling: MCP, multi-provider LLM APIs, AI-SDK, Claude Code. Systems and data: Linux, Docker, CMake, Git, AWS (S3, ECS, CloudWatch, CodePipeline), REST APIs, Kafka, PySpark, OpenSearch, Parquet, Pandas, NumPy. Embedded and web: ARM Cortex-M, DMA, SPI/UART, KiCad, USB/WebUSB, DWT profiling, FastAPI, Node.js, SvelteKit, React.
+Languages: C++ (C++20), C, Python, Rust, TypeScript. GPU and ML systems: CUDA, CUDA Graphs, Nsight Compute/Systems, PyTorch, vLLM, Metal. Systems and cloud: Linux, Docker, CMake, Git, AWS (S3, ECS, CloudWatch, CodePipeline), OpenSearch, FastAPI. Embedded and hardware: ARM Cortex-M, DMA, SPI/UART, USB, KiCad, DWT.

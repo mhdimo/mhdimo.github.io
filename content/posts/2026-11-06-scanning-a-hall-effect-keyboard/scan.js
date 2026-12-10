@@ -14,11 +14,11 @@
  */
 
 (() => {
-  const figure = document.querySelector('figure.zellia-scan');
+  const figure = document.querySelector("figure.zellia-scan");
   const map = window.SCAN_MAP;
   if (!figure || !map) return;
 
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SVG_NS = "http://www.w3.org/2000/svg";
   const UNIT = 34; // px per key unit (19.05 mm)
   const INSET = 3; // gap between keycaps
   const BOARD_W = 18.25 * UNIT;
@@ -35,43 +35,43 @@
   const FULL_VALUE = 3960; // raw 12-bit value of a key fully pressed
   const TRIGGER = 0.5; // normalized actuation point
 
-  const svg = figure.querySelector('[data-scan-board]');
-  const blocks = [...figure.querySelectorAll('[data-scan-block]')];
-  const liveRegion = figure.querySelector('[data-scan-live]');
-  const channelCells = [...figure.querySelectorAll('[data-channel]')];
+  const svg = figure.querySelector("[data-scan-board]");
+  const blocks = [...figure.querySelectorAll("[data-scan-block]")];
+  const liveRegion = figure.querySelector("[data-scan-live]");
+  const channelCells = [...figure.querySelectorAll("[data-channel]")];
 
   const stat = (name) => figure.querySelector(`[data-stat="${name}"]`);
   const stats = {
-    position: stat('position'),
-    address: stat('address'),
-    channel: stat('channel'),
-    samples: stat('samples'),
-    raw: stat('raw'),
-    normalized: stat('normalized'),
-    state: stat('state'),
+    position: stat("position"),
+    address: stat("address"),
+    channel: stat("channel"),
+    samples: stat("samples"),
+    raw: stat("raw"),
+    normalized: stat("normalized"),
+    state: stat("state"),
   };
-  const playButton = figure.querySelector('[data-scan-toggle]');
-  const stepButton = figure.querySelector('[data-scan-step]');
-  const slowButton = figure.querySelector('[data-scan-slow]');
-  const rateButtons = [...figure.querySelectorAll('[data-scan-rate]')];
-  const rateHint = figure.querySelector('[data-scan-hint]');
+  const playButton = figure.querySelector("[data-scan-toggle]");
+  const stepButton = figure.querySelector("[data-scan-step]");
+  const slowButton = figure.querySelector("[data-scan-slow]");
+  const rateButtons = [...figure.querySelectorAll("[data-scan-rate]")];
+  const rateHint = figure.querySelector("[data-scan-hint]");
 
   /* Build the keyboard -------------------------------------------------- */
 
   const keyNodes = new Map();
   for (const key of map.keys) {
-    const rect = document.createElementNS(SVG_NS, 'rect');
-    rect.setAttribute('x', key.left * UNIT - INSET / 2);
-    rect.setAttribute('y', (key.y - 0.5) * UNIT - INSET / 2);
-    rect.setAttribute('width', key.w * UNIT - INSET);
-    rect.setAttribute('height', key.h * UNIT - INSET);
-    rect.setAttribute('rx', 3);
-    rect.setAttribute('class', 'zellia-scan__key');
-    rect.setAttribute('aria-hidden', 'true');
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", key.left * UNIT - INSET / 2);
+    rect.setAttribute("y", (key.y - 0.5) * UNIT - INSET / 2);
+    rect.setAttribute("width", key.w * UNIT - INSET);
+    rect.setAttribute("height", key.h * UNIT - INSET);
+    rect.setAttribute("rx", 3);
+    rect.setAttribute("class", "zellia-scan__key");
+    rect.setAttribute("aria-hidden", "true");
     svg.appendChild(rect);
     keyNodes.set(key.id, rect);
   }
-  svg.setAttribute('viewBox', `-8 -8 ${BOARD_W + 16} ${BOARD_H + 16}`);
+  svg.setAttribute("viewBox", `-8 -8 ${BOARD_W + 16} ${BOARD_H + 16}`);
 
   /* The sweep ------------------------------------------------------------ */
 
@@ -115,7 +115,7 @@
 
   /* State ---------------------------------------------------------------- */
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const state = {
     counter: 0, // index into the sweep
     ticks: 0, // ticks since the last HID report
@@ -157,7 +157,8 @@
 
   function demoValue() {
     // Triangle wave: the demo key presses and releases over one cycle.
-    const press = state.demoPhase < 0.5 ? state.demoPhase * 2 : (1 - state.demoPhase) * 2;
+    const press =
+      state.demoPhase < 0.5 ? state.demoPhase * 2 : (1 - state.demoPhase) * 2;
     return REST_VALUE + (FULL_VALUE - REST_VALUE) * press;
   }
 
@@ -191,77 +192,90 @@
       // The keys of the position just left keep a faint trail for a moment, so
       // the sweep reads as movement rather than as a blink.
       for (const entry of trail) {
-        entry.node.classList.remove('is-trail');
+        entry.node.classList.remove("is-trail");
       }
       trail.length = 0;
 
-      for (const node of liveKeys) node.classList.remove('is-live');
+      for (const node of liveKeys) node.classList.remove("is-live");
       liveKeys = [...liveKeysFor()]
         .map((id) => keyNodes.get(id))
         .filter(Boolean);
-      for (const node of liveKeys) node.classList.add('is-live');
+      for (const node of liveKeys) node.classList.add("is-live");
 
       // The trail is the position we were on before this one.
       const previous = sweep[(state.counter + sweep.length - 1) % sweep.length];
       for (const id of previous.live) {
         const node = keyNodes.get(id);
         if (!node) continue;
-        node.classList.add('is-trail');
+        node.classList.add("is-trail");
         trail.push({ node });
       }
 
       stats.position.textContent = `${current.counter} / 16`;
-      stats.address.textContent = current.address.join('');
+      stats.address.textContent = current.address.join("");
       stats.channel.textContent = String(current.channel);
-      stats.samples.textContent = '8 at once';
+      stats.samples.textContent = "8 at once";
 
-      blocks[0].querySelector('[data-block-detail]').textContent = '87 of 128 slots';
-      blocks[1].querySelector('[data-block-detail]').textContent = `mux counter ${current.counter} of 16`;
-      blocks[2].querySelector('[data-block-detail]').textContent = '4 ADCs, 8 channels';
-      blocks[3].querySelector('[data-block-detail]').textContent = '4 samples → 8 deep';
-      blocks[4].querySelector('[data-block-detail]').textContent = 'HID report @ 1 kHz';
+      blocks[0].querySelector("[data-block-detail]").textContent =
+        "87 of 128 slots";
+      blocks[1].querySelector("[data-block-detail]").textContent =
+        `mux counter ${current.counter} of 16`;
+      blocks[2].querySelector("[data-block-detail]").textContent =
+        "4 ADCs, 8 channels";
+      blocks[3].querySelector("[data-block-detail]").textContent =
+        "4 samples → 8 deep";
+      blocks[4].querySelector("[data-block-detail]").textContent =
+        "HID report @ 1 kHz";
     }
 
     const demoRaw = demoValue();
     const demoNormalized = normalizedFor(demoRaw);
     const demoNode = keyNodes.get(DEMO_KEY);
     if (demoNode) {
-      demoNode.classList.toggle('is-pressed', demoNormalized >= TRIGGER);
+      demoNode.classList.toggle("is-pressed", demoNormalized >= TRIGGER);
     }
 
     // The multiplexer, the ADCs and the averaging run on every tick; the
     // LUT, the trigger and the report only on the 1 kHz tick.
     blocks.forEach((block, index) => {
-      const active = index >= 1 && index <= 3 ? true : index === 4 ? state.report > 0 : false;
-      block.classList.toggle('is-active', active);
+      const active =
+        index >= 1 && index <= 3
+          ? true
+          : index === 4
+            ? state.report > 0
+            : false;
+      block.classList.toggle("is-active", active);
     });
 
     stats.raw.textContent = String(Math.round(demoRaw));
     stats.normalized.textContent = `${Math.round(demoNormalized * 100)}%`;
-    stats.state.textContent = demoNormalized >= TRIGGER ? 'triggered' : 'idle';
-    stats.state.classList.toggle('is-live', demoNormalized >= TRIGGER);
+    stats.state.textContent = demoNormalized >= TRIGGER ? "triggered" : "idle";
+    stats.state.classList.toggle("is-live", demoNormalized >= TRIGGER);
 
     // The eight channels of the current position, read in parallel.
     for (let line = 0; line < channelCells.length; line += 1) {
       const cell = channelCells[line];
       const keyId = current.lines[line];
-      const value = cell.querySelector('[data-channel-value]');
-      const bar = cell.querySelector('[data-channel-bar]');
-      const net = cell.querySelector('[data-channel-net]');
-      if (stepped) net.textContent = current.nets[line] ?? '—';
+      const value = cell.querySelector("[data-channel-value]");
+      const bar = cell.querySelector("[data-channel-bar]");
+      const net = cell.querySelector("[data-channel-net]");
+      if (stepped) net.textContent = current.nets[line] ?? "—";
       if (keyId === null) {
-        cell.classList.add('is-empty');
-        value.textContent = '—';
-        bar.style.width = '0%';
-        cell.removeAttribute('title');
+        cell.classList.add("is-empty");
+        value.textContent = "—";
+        bar.style.width = "0%";
+        cell.removeAttribute("title");
         continue;
       }
-      cell.classList.remove('is-empty');
+      cell.classList.remove("is-empty");
       const raw = rawValueFor(keyId);
       value.textContent = String(Math.round(raw));
       bar.style.width = `${Math.round(normalizedFor(raw) * 100)}%`;
       if (stepped) {
-        cell.setAttribute('title', `${map.keys[keyId].label || 'key'} — net ${current.nets[line]}, channel ${line}`);
+        cell.setAttribute(
+          "title",
+          `${map.keys[keyId].label || "key"} — net ${current.nets[line]}, channel ${line}`,
+        );
       }
     }
   }
@@ -270,22 +284,22 @@
 
   function setPlaying(playing) {
     state.playing = playing;
-    playButton.textContent = playing ? 'Pause' : 'Play';
-    playButton.setAttribute('aria-pressed', String(!playing));
+    playButton.textContent = playing ? "Pause" : "Play";
+    playButton.setAttribute("aria-pressed", String(!playing));
     if (liveRegion) {
-      liveRegion.textContent = playing ? 'Scan running.' : 'Scan paused.';
+      liveRegion.textContent = playing ? "Scan running." : "Scan paused.";
     }
   }
 
-  playButton.addEventListener('click', () => setPlaying(!state.playing));
+  playButton.addEventListener("click", () => setPlaying(!state.playing));
 
-  stepButton.addEventListener('click', () => {
+  stepButton.addEventListener("click", () => {
     setPlaying(false);
     advance();
     render();
     if (liveRegion) {
       const current = step();
-      liveRegion.textContent = `Stepped to mux counter ${current.counter}, address ${current.address.join('')}, channel ${current.channel}.`;
+      liveRegion.textContent = `Stepped to mux counter ${current.counter}, address ${current.address.join("")}, channel ${current.channel}.`;
     }
   });
 
@@ -294,29 +308,29 @@
   function rateHintText() {
     const sweepMs = 16 * currentDuration();
     const realMs = (16 / (state.rate * 1000)) * 1000;
-    return `The multiplexer steps at ${state.rate} kHz — a sweep of sixteen positions takes ${Math.round(realMs * 1000)} µs, so the figure runs it ${Math.round(sweepMs / realMs).toLocaleString('en-US')}× slower`;
+    return `The multiplexer steps at ${state.rate} kHz — a sweep of sixteen positions takes ${Math.round(realMs * 1000)} µs, so the figure runs it ${Math.round(sweepMs / realMs).toLocaleString("en-US")}× slower`;
   }
 
-  slowButton.addEventListener('click', () => {
+  slowButton.addEventListener("click", () => {
     state.slowMotion = !state.slowMotion;
-    slowButton.setAttribute('aria-pressed', String(state.slowMotion));
-    slowButton.textContent = state.slowMotion ? 'Slow motion' : 'Faster';
+    slowButton.setAttribute("aria-pressed", String(state.slowMotion));
+    slowButton.textContent = state.slowMotion ? "Slow motion" : "Faster";
     state.accumulator = 0;
     if (rateHint) rateHint.textContent = rateHintText();
   });
 
   for (const button of rateButtons) {
-    button.addEventListener('click', () => {
+    button.addEventListener("click", () => {
       state.rate = Number(button.dataset.scanRate);
       for (const other of rateButtons) {
-        other.setAttribute('aria-pressed', String(other === button));
+        other.setAttribute("aria-pressed", String(other === button));
       }
       state.accumulator = 0;
       if (rateHint) rateHint.textContent = rateHintText();
     });
   }
 
-  reducedMotion.addEventListener('change', (event) => {
+  reducedMotion.addEventListener("change", (event) => {
     if (event.matches) setPlaying(false);
   });
 
@@ -353,18 +367,18 @@
 
   /* Off-screen and hidden tabs are where a page like this loses its frame
    * budget: nothing is worth drawing that nobody is looking at. */
-  if ('IntersectionObserver' in window) {
+  if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) state.visible = entry.isIntersecting;
       },
-      { rootMargin: '120px' },
+      { rootMargin: "120px" },
     );
     observer.observe(figure);
   }
 
-  document.addEventListener('visibilitychange', () => {
-    state.running = document.visibilityState !== 'hidden';
+  document.addEventListener("visibilitychange", () => {
+    state.running = document.visibilityState !== "hidden";
   });
 
   setPlaying(state.playing);

@@ -16,26 +16,25 @@ This site is a personal portfolio, not a product. There is no API, no OAuth, no 
 - Role: Software Engineer (LLM Inference / Embedded Firmware)
 - Location: Italy
 - Email: mihal@kakao.com
-- Status: Open to opportunities
+- Status: Open to full-time new grad roles in EMEA starting summer 2027 as a systems/software engineer
 - GitHub: https://github.com/mhdimo
 - LinkedIn: https://linkedin.com/in/mihaldimo/
 - X: https://x.com/mihaldimo
 
 ## Experience
-- Open Source Contributor, vLLM Project — Jul 2026 - Present. 30+ merged PRs in the vLLM Metal backend, covering speculative decoding, paged KV-cache management, sampling, and memory management for Apple Silicon inference. Implemented DSpark — DeepSeek's speculative decoding method — for the Metal backend: scheduler-owned paged KV, Markov drafting, and prefix caching. Optimized speculative decoding by eliminating redundant KV re-ingestion and chunking cold draft-KV ingestion: 8K first-propose latency 31x faster (3.47s -> 112ms), end-to-end latency 2.1x (64.0 -> 30.8 ms/token), steady-state KV ingestion 50% lower, and DSpark draft-weight memory 48% lower (4.42 -> 2.29 GiB).
-- Software Development Engineer Intern, Amazon — Berlin, Germany, Jan 2026 - Jul 2026. ML engineering intern on Amazon Music: engineered a full-stack embedding search and visualization platform over 50M embeddings with PCA/UMAP visualization and sub-5ms KNN queries, accelerating recommender experimentation; automated model evaluation pipelines for Recall, NDCG, Precision, and triplet accuracy, reducing evaluation turnaround from 3 days to overnight; designed and deployed weekly embedding ingestion and indexing pipelines using AWS S3, ECS, and OpenSearch, with a FastAPI backend and CloudWatch monitoring.
-- Firmware Lead & Embedded Software Engineer, KBDfans (Partner) — Changzhou, Jiangsu, China, Mar 2024 - Dec 2025. Led a team of five engineers building firmware and hardware for the Zellia Hall Effect keyboard project at KBDfans: distributed embedded system across five AT32 MCUs with multi-layout keyboard support and PCBs designed in KiCad 8.0; achieved 0.28 ms input latency at a 106 kHz scan rate through parallelized signal acquisition with a custom 7.5 Mbps UART protocol for multi-MCU synchronization; reduced master-MCU CPU load 90% by offloading ADC normalization/calibration to slave MCUs.
+- Open Source Contributor, vLLM Project — Jul 2026 - Present. Contributed 30+ merged PRs to vLLM's Apple Silicon (Metal) backend, spanning speculative decoding, KV cache, sampling, and memory management. Implemented DSpark speculative decoding for Metal, including paged KV caching, Markov drafting, and prefix caching. Reduced first-proposal latency by 31× (3.47 s to 112 ms) and end-to-end inference latency by 2.1× (64.0 to 30.8 ms/token) at 8K context. Reduced KV ingestion overhead by 50% and draft-model memory by 48% (4.42 to 2.29 GiB) through chunked KV ingestion.
+- Software Development Engineer Intern, Amazon — Berlin, Germany, Jan 2026 - Jul 2026. Built an embedding search and visualization platform over 50M embeddings, delivering sub-5 ms KNN queries and PCA/UMAP visualizations. Automated model evaluation pipelines for Recall, NDCG, Precision, and triplet accuracy, reducing evaluation turnaround from 3 days to overnight. Designed and deployed weekly embedding ingestion and indexing pipelines using AWS S3, ECS, and OpenSearch, with FastAPI and CloudWatch.
+- Firmware Lead & Embedded Software Engineer, KBDfans (Partner) — Changzhou, Jiangsu, China, Mar 2024 - Dec 2025. Led a team of 5 engineers building firmware and hardware for a distributed Hall Effect keyboard using 5 AT32 MCUs, with PCBs designed in KiCad. Achieved 0.28 ms input latency at 106 kHz scan rate through parallelized signal acquisition and a custom 7.5 Mbps UART protocol. Reduced master-MCU CPU load by 90% by offloading ADC normalization and calibration to slave MCUs.
 
 ## Education
 - Bachelor's of Science in Computer Science, University of Catania, Catania, Italy, Sep 2021 - Jun 2027 (expected). Coursework: Algorithms & Data Structures, Natural Language Processing, Embedded Systems.
 - Bachelor's of Science in Computer Science — Erasmus+ Exchange, Brandenburg Technical University, Cottbus, Germany, Feb 2024 - Sep 2024. Coursework: Applied Linear Algebra for AI, Calculus, Software Security.
 
 ## Skills
-- Languages: C, C++ (C++20), Rust, Python, TypeScript, Java, SQL
-- ML Systems: vLLM, CUDA, CUDA Graphs, Nsight Compute/Systems, MLX (custom Metal kernels), PyTorch, Metal/MPS backends, speculative decoding, quantization, KV-cache optimization, embeddings, recommender systems, DQN
-- LLM Tooling: MCP, multi-provider LLM APIs, AI-SDK, Claude Code
-- Systems & Data: Linux, Docker, CMake, Git, AWS (S3, ECS, CloudWatch, CodePipeline), REST APIs, Kafka, PySpark, OpenSearch, Parquet, Pandas, NumPy
-- Embedded & Web: ARM Cortex-M, DMA, SPI/UART, KiCad, USB/WebUSB, DWT profiling, FastAPI, Node.js, SvelteKit, React
+- Languages: C++ (C++20), C, Python, Rust, TypeScript
+- GPU & ML Systems: CUDA, CUDA Graphs, Nsight Compute/Systems, PyTorch, vLLM, Metal
+- Systems & Cloud: Linux, Docker, CMake, Git, AWS (S3, ECS, CloudWatch, CodePipeline), OpenSearch, FastAPI
+- Embedded & Hardware: ARM Cortex-M, DMA, SPI/UART, USB, KiCad, DWT
 
 ## Projects
 - vllm-metal — https://github.com/vllm-project/vllm-metal — Hardware plugin for vLLM on Apple Silicon: speculative decoding with scheduler-managed KV prefix reuse (31x faster 8K first-propose latency, 2.1x end-to-end, 50% less KV ingest).

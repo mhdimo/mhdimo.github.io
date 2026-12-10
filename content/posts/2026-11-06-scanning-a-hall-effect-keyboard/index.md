@@ -44,12 +44,12 @@ The instinct was to blame the multiplexer. Its on-resistance is the obvious susp
 
 Here is what the CD74HC4067 datasheet (TI, SCHS209D) gives you, at V<sub>CC</sub> = 4.5 V and I<sub>O</sub> = 1 mA:
 
-| Condition | R<sub>ON</sub> typ | R<sub>ON</sub> max |
-| --- | --- | --- |
-| 25 °C, V<sub>CC</sub> → GND | 70 Ω | 160 Ω |
-| 25 °C, GND → V<sub>CC</sub> | 90 Ω | 180 Ω |
-| −40…85 °C, V<sub>CC</sub> → GND | 200 Ω | 240 Ω |
-| −55…125 °C, V<sub>CC</sub> → GND | 240 Ω | 270 Ω |
+| Condition                        | R<sub>ON</sub> typ | R<sub>ON</sub> max |
+| -------------------------------- | ------------------ | ------------------ |
+| 25 °C, V<sub>CC</sub> → GND      | 70 Ω               | 160 Ω              |
+| 25 °C, GND → V<sub>CC</sub>      | 90 Ω               | 180 Ω              |
+| −40…85 °C, V<sub>CC</sub> → GND  | 200 Ω              | 240 Ω              |
+| −55…125 °C, V<sub>CC</sub> → GND | 240 Ω              | 270 Ω              |
 
 plus ΔR<sub>ON</sub> between any two switches, 10 Ω typical.
 
@@ -63,13 +63,13 @@ And the range matters, because a ratiometric Hall sensor does not sit politely i
 
 **The switching numbers are not the number you need.** The datasheet gives these, into a 50 pF load:
 
-| Parameter | Typ | Max |
-| --- | --- | --- |
+| Parameter                                                              | Typ   | Max   |
+| ---------------------------------------------------------------------- | ----- | ----- |
 | Propagation delay, switch in to out (t<sub>PHL</sub>, t<sub>PLH</sub>) | 13 ns | 19 ns |
-| Turn on, address to out (t<sub>PZH</sub>) | 47 ns | 69 ns |
-| Turn off, address to out (t<sub>PHZ</sub>) | 58 ns | 73 ns |
+| Turn on, address to out (t<sub>PZH</sub>)                              | 47 ns | 69 ns |
+| Turn off, address to out (t<sub>PHZ</sub>)                             | 58 ns | 73 ns |
 
-The 13 ns is the number everyone quotes, and it is the wrong one. It is the propagation delay of a logic signal through the switch — how fast the output *starts* to move. What matters is the other two: the address-to-out turn-on, and then the analog settling on top of it.
+The 13 ns is the number everyone quotes, and it is the wrong one. It is the propagation delay of a logic signal through the switch — how fast the output _starts_ to move. What matters is the other two: the address-to-out turn-on, and then the analog settling on top of it.
 
 ## The arithmetic
 
@@ -118,12 +118,12 @@ None of that is in the firmware. Two extra copper layers and some vias bought mo
 
 ## The first board: Zellia TKL
 
-| | The prototype | Zellia TKL |
-| --- | --- | --- |
-| Sensor | SLSS49E | HAL9030SO |
-| MCU | STM32F303 | STM32G474 |
-| Layers | 2 | 4, with via stitching |
-| Multiplexer | CD74HC4067 | CD74HC4067 |
+|             | The prototype | Zellia TKL            |
+| ----------- | ------------- | --------------------- |
+| Sensor      | SLSS49E       | HAL9030SO             |
+| MCU         | STM32F303     | STM32G474             |
+| Layers      | 2             | 4, with via stitching |
+| Multiplexer | CD74HC4067    | CD74HC4067            |
 
 The multiplexer stayed. It was never the problem, and throwing away a part that was working is a good way to keep a bug.
 
@@ -259,7 +259,7 @@ The figure above is the firmware's own wiring: sixteen positions, eight ADC line
 
 The net names are the board's own, and they are the whole story: **`00` is the ESC key — row 0, column 0 — and `10` is the key under it.** The multiplexer channel selects the row; the ADC line selects the column.
 
-So the scan is a matrix, not a list. At any one position the eight ADCs read eight keys that sit in the *same row* of the keyboard, one from each of eight column groups. Channel 0 is the function row's even keys, channel 13 is its odd keys; channels 1 and 14 are the number row's halves, 2 and 15 are QWERTY's, 5 and 8 are the home row's. The rest carry the wide keys and the navigation cluster, which have no natural partner to be paired with.
+So the scan is a matrix, not a list. At any one position the eight ADCs read eight keys that sit in the _same row_ of the keyboard, one from each of eight column groups. Channel 0 is the function row's even keys, channel 13 is its odd keys; channels 1 and 14 are the number row's halves, 2 and 15 are QWERTY's, 5 and 8 are the home row's. The rest carry the wide keys and the navigation cluster, which have no natural partner to be paired with.
 
 Which is also why the order looks strange. The firmware walks the channels in Gray code, so that only one address line changes per step, and that scrambles the rows: the function row's two halves live on channels 0 and 13, and Gray order visits them nine ticks apart. The figure draws the rows in the order the keyboard is read, but the mux counter in the readout is the real one — the address bits change in Gray code, so the electrical order is scrambled even though every key is refreshed at the same 2 kHz either way.
 
@@ -283,7 +283,7 @@ is it stable enough?
 8k rate to go
 ```
 
-which is a timer period of 2832, then 3999, then 4249, then 5312 — the rate coming *down* while the author kept asking whether it held together. The configuration that shipped is the slowest one in the history.
+which is a timer period of 2832, then 3999, then 4249, then 5312 — the rate coming _down_ while the author kept asking whether it held together. The configuration that shipped is the slowest one in the history.
 
 ## The second board: scaling out instead of up
 
@@ -321,9 +321,9 @@ The TKL board above runs its scan at 2 kHz per key and reports to the host at 1 
 
 So the second board is a 60%, and it is not one microcontroller. It is a master AT32F405 and five AT32F423 slaves, each owning a region of about a dozen keys, each with its own Hall sensors, its own ADC and its own 8 kHz timer. Five UART links at 6 Mbaud join them.
 
-The interesting part is what the master does *not* do. It does not poll. The master's `nexus_poll()` only ever carries configuration — a SET or GET request, matched by transaction id. The scan data flows the other way, unsolicited: every slave ticks at 8 kHz, scans its own keys, and sends one report frame per tick.
+The interesting part is what the master does _not_ do. It does not poll. The master's `nexus_poll()` only ever carries configuration — a SET or GET request, matched by transaction id. The scan data flows the other way, unsolicited: every slave ticks at 8 kHz, scans its own keys, and sends one report frame per tick.
 
-The report is small on purpose. Eight bytes: an index, a raw value, a normalised value, and three bytes of bitmap. The bitmap is every key the slave owns, pressed or not. The index selects *one* key, and the slave cycles it through its own keys — so the pressed state of every key arrives at the full 8 kHz, while the analog value of any single key comes round once every seventeen ticks.
+The report is small on purpose. Eight bytes: an index, a raw value, a normalised value, and three bytes of bitmap. The bitmap is every key the slave owns, pressed or not. The index selects _one_ key, and the slave cycles it through its own keys — so the pressed state of every key arrives at the full 8 kHz, while the analog value of any single key comes round once every seventeen ticks.
 
 That is the whole trick. The master never converts 85 analog channels itself: the slaves do it, next to the sensors, and send numbers. The master applies the bitmap in its UART idle interrupt, keeps the analog value for whichever key the report happened to be about, and on its own 8 kHz tick runs the filter, the lookup table, the trigger and the HID report. Its keymap is 70 keys, spread across the five slaves.
 
@@ -341,14 +341,14 @@ One thing I would fix before that. The firmware has an adaptive Schmitt filter i
 
 This is a team project, and the boards in this post are theirs as much as mine.
 
-| | |
-| --- | --- |
-| [Akahito](https://github.com/mhdimo) | Technical Lead |
-| Sumirou | Firmware Engineer |
+|                                            |                   |
+| ------------------------------------------ | ----------------- |
+| [Akahito](https://github.com/mhdimo)       | Technical Lead    |
+| Sumirou                                    | Firmware Engineer |
 | [Zhangqi Li](https://github.com/zhangqili) | Firmware Engineer |
-| Sắn | PCB Designer |
-| Lokson | Cloud Engineer |
-| Taldux | Software Engineer |
+| Sắn                                        | PCB Designer      |
+| Lokson                                     | Cloud Engineer    |
+| Taldux                                     | Software Engineer |
 
 Sắn and I came up with the multi-microcontroller architecture described above; Zhangqi Li wrote the library and we wrote and optimized the firmwares and libraries that are built on.
 

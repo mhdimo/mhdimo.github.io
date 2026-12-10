@@ -14,39 +14,43 @@
  */
 
 (() => {
-  const figure = document.querySelector('figure.zellia-nexus');
+  const figure = document.querySelector("figure.zellia-nexus");
   const map = window.NEXUS_MAP;
   if (!figure || !map) return;
 
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  const svg = figure.querySelector('[data-nexus-diagram]');
-  const liveRegion = figure.querySelector('[data-nexus-live]');
-  const rateButtons = [...figure.querySelectorAll('[data-nexus-rate]')];
-  const rateNote = figure.querySelector('[data-nexus-note]');
-  const readout = figure.querySelector('[data-nexus-readout]');
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const svg = figure.querySelector("[data-nexus-diagram]");
+  const liveRegion = figure.querySelector("[data-nexus-live]");
+  const rateButtons = [...figure.querySelectorAll("[data-nexus-rate]")];
+  const rateNote = figure.querySelector("[data-nexus-note]");
+  const readout = figure.querySelector("[data-nexus-readout]");
   if (!svg) return;
 
   /* The rates are the real ones: the TKL board's HID rate and per-key
    * refresh, and the rate the master and the slaves actually run at. */
   const RATES = [
-    { hz: 1000, label: '1 kHz', note: 'slower than the TKL board managed' },
-    { hz: 2000, label: '2 kHz', note: 'the TKL board’s per-key refresh' },
-    { hz: 8000, label: '8 kHz', note: 'what the master and the five slaves run at' },
+    { hz: 1000, label: "1 kHz", note: "slower than the TKL board managed" },
+    { hz: 2000, label: "2 kHz", note: "the TKL board’s per-key refresh" },
+    {
+      hz: 8000,
+      label: "8 kHz",
+      note: "what the master and the five slaves run at",
+    },
   ];
 
   const SLAVES = [
-    { id: 0, usart: 'USART6' },
-    { id: 1, usart: 'USART2' },
-    { id: 2, usart: 'USART4' },
-    { id: 3, usart: 'UART8' },
-    { id: 4, usart: 'UART7' },
+    { id: 0, usart: "USART6" },
+    { id: 1, usart: "USART2" },
+    { id: 2, usart: "USART4" },
+    { id: 3, usart: "UART8" },
+    { id: 4, usart: "UART7" },
   ];
 
   const SENSORS_PER_SLAVE = 17; // ADVANCED_KEY_NUM in the slave firmware
 
   /* One key is held down for the length of the figure, so the trigger has
    * something to fire on. */
-  const DEMO_KEY = 'KEY_F';
+  const DEMO_KEY = "KEY_F";
   const REST_VALUE = 1180; // raw 12-bit value of a key at rest
   const FULL_VALUE = 3960; // raw 12-bit value of a key fully pressed
   const TRIGGER = 0.5; // normalized actuation point
@@ -71,8 +75,8 @@
     packets: [],
     visible: true,
     running: true,
-    report: '',
-    lastReport: '',
+    report: "",
+    lastReport: "",
     lastTime: null,
     demoPhase: 0,
     masterAccumulator: 0,
@@ -84,7 +88,8 @@
   const demoCap = map.caps.find((cap) => cap.keycode === DEMO_KEY);
 
   function demoValue() {
-    const press = state.demoPhase < 0.5 ? state.demoPhase * 2 : (1 - state.demoPhase) * 2;
+    const press =
+      state.demoPhase < 0.5 ? state.demoPhase * 2 : (1 - state.demoPhase) * 2;
     return REST_VALUE + (FULL_VALUE - REST_VALUE) * press;
   }
 
@@ -102,10 +107,10 @@
   }
 
   function text(node, x, y, className, content, anchor) {
-    node.setAttribute('x', x);
-    node.setAttribute('y', y);
-    node.setAttribute('class', className);
-    if (anchor) node.setAttribute('text-anchor', anchor);
+    node.setAttribute("x", x);
+    node.setAttribute("y", y);
+    node.setAttribute("class", className);
+    if (anchor) node.setAttribute("text-anchor", anchor);
     node.textContent = content;
     return node;
   }
@@ -116,10 +121,10 @@
   const slaveNodes = [];
   const keyNodes = new Map();
 
-  const host = el('g');
+  const host = el("g");
   host.appendChild(
-    el('rect', {
-      class: 'zn-node',
+    el("rect", {
+      class: "zn-node",
       x: LAYOUT.host.x,
       y: LAYOUT.host.top,
       width: LAYOUT.host.w,
@@ -127,14 +132,30 @@
       rx: 8,
     }),
   );
-  host.appendChild(text(el('text'), LAYOUT.host.x + 12, LAYOUT.host.top + 19, 'zn-title', 'HOST'));
-  host.appendChild(text(el('text'), LAYOUT.host.x + 12, LAYOUT.host.top + 33, 'zn-sub', 'USB HID'));
+  host.appendChild(
+    text(
+      el("text"),
+      LAYOUT.host.x + 12,
+      LAYOUT.host.top + 19,
+      "zn-title",
+      "HOST",
+    ),
+  );
+  host.appendChild(
+    text(
+      el("text"),
+      LAYOUT.host.x + 12,
+      LAYOUT.host.top + 33,
+      "zn-sub",
+      "USB HID",
+    ),
+  );
   svg.appendChild(host);
 
-  const master = el('g');
+  const master = el("g");
   master.appendChild(
-    el('rect', {
-      class: 'zn-node zn-node--master',
+    el("rect", {
+      class: "zn-node zn-node--master",
       x: LAYOUT.master.x,
       y: LAYOUT.master.top,
       width: LAYOUT.master.w,
@@ -142,20 +163,36 @@
       rx: 8,
     }),
   );
-  master.appendChild(text(el('text'), LAYOUT.master.x + 12, LAYOUT.master.top + 22, 'zn-title', 'MASTER'));
-  master.appendChild(text(el('text'), LAYOUT.master.x + 12, LAYOUT.master.top + 36, 'zn-sub', 'AT32F405KCU7'));
+  master.appendChild(
+    text(
+      el("text"),
+      LAYOUT.master.x + 12,
+      LAYOUT.master.top + 22,
+      "zn-title",
+      "MASTER",
+    ),
+  );
+  master.appendChild(
+    text(
+      el("text"),
+      LAYOUT.master.x + 12,
+      LAYOUT.master.top + 36,
+      "zn-sub",
+      "AT32F405KCU7",
+    ),
+  );
 
   const masterBlocks = {};
   const blockLabels = [
-    ['tick', '8 kHz tick'], // the label follows the rate
-    ['rx', '5 × UART RX (IDLE ISR)'],
-    ['filter', 'keymap · filter · LUT'],
-    ['hid', 'trigger → HID report'],
+    ["tick", "8 kHz tick"], // the label follows the rate
+    ["rx", "5 × UART RX (IDLE ISR)"],
+    ["filter", "keymap · filter · LUT"],
+    ["hid", "trigger → HID report"],
   ];
   let blockY = LAYOUT.master.top + 52;
   for (const [name, label] of blockLabels) {
-    const rect = el('rect', {
-      class: 'zn-node',
+    const rect = el("rect", {
+      class: "zn-node",
       x: LAYOUT.master.x + 12,
       y: blockY,
       width: LAYOUT.master.w - 24,
@@ -163,23 +200,41 @@
       rx: 6,
     });
     master.appendChild(rect);
-    const labelNode = text(el('text'), LAYOUT.master.x + 21, blockY + 17, 'zn-block-label', label);
+    const labelNode = text(
+      el("text"),
+      LAYOUT.master.x + 21,
+      blockY + 17,
+      "zn-block-label",
+      label,
+    );
     master.appendChild(labelNode);
     masterBlocks[name] = { rect, label: labelNode };
     blockY += 32;
   }
 
-  const masterRate = text(el('text'), LAYOUT.master.x + 12, LAYOUT.master.top + LAYOUT.master.h - 26, 'zn-badge', '');
+  const masterRate = text(
+    el("text"),
+    LAYOUT.master.x + 12,
+    LAYOUT.master.top + LAYOUT.master.h - 26,
+    "zn-badge",
+    "",
+  );
   master.appendChild(masterRate);
-  const masterCount = text(el('text'), LAYOUT.master.x + 12, LAYOUT.master.top + LAYOUT.master.h - 11, 'zn-count', '');
+  const masterCount = text(
+    el("text"),
+    LAYOUT.master.x + 12,
+    LAYOUT.master.top + LAYOUT.master.h - 11,
+    "zn-count",
+    "",
+  );
   master.appendChild(masterCount);
   svg.appendChild(master);
 
   SLAVES.forEach((slave, index) => {
     const top = LAYOUT.slave.top + index * LAYOUT.slave.gap;
-    const group = el('g');
-    const box = el('rect', {
-      class: 'zn-node',
+    const group = el("g");
+    const box = el("rect", {
+      class: "zn-node",
       x: LAYOUT.slave.x,
       y: top,
       width: LAYOUT.slave.w,
@@ -187,9 +242,26 @@
       rx: 8,
     });
     group.appendChild(box);
-    group.appendChild(text(el('text'), LAYOUT.slave.x + 12, top + 17, 'zn-title', `SLAVE ${slave.id + 1}`));
-    group.appendChild(text(el('text'), LAYOUT.slave.x + 12, top + 29, 'zn-sub', 'AT32F423'));
-    const badge = text(el('text'), LAYOUT.slave.x + LAYOUT.slave.w - 12, top + 17, 'zn-badge', '', 'end');
+    group.appendChild(
+      text(
+        el("text"),
+        LAYOUT.slave.x + 12,
+        top + 17,
+        "zn-title",
+        `SLAVE ${slave.id + 1}`,
+      ),
+    );
+    group.appendChild(
+      text(el("text"), LAYOUT.slave.x + 12, top + 29, "zn-sub", "AT32F423"),
+    );
+    const badge = text(
+      el("text"),
+      LAYOUT.slave.x + LAYOUT.slave.w - 12,
+      top + 17,
+      "zn-badge",
+      "",
+      "end",
+    );
     group.appendChild(badge);
 
     /* the region of keys this slave owns */
@@ -197,8 +269,8 @@
     const squareSize = 6;
     const squareStride = 8;
     for (let k = 0; k < SENSORS_PER_SLAVE; k += 1) {
-      const square = el('rect', {
-        class: 'zn-key',
+      const square = el("rect", {
+        class: "zn-key",
         x: LAYOUT.slave.x + 10 + k * squareStride,
         y: top + 33,
         width: squareSize,
@@ -227,31 +299,47 @@
 
     /* the UART link */
     const y = top + LAYOUT.slave.h / 2;
-    const path = el('path', {
-      class: 'zn-link',
+    const path = el("path", {
+      class: "zn-link",
       d: `M ${LAYOUT.slave.x + LAYOUT.slave.w} ${y} L ${LAYOUT.master.x} ${y}`,
     });
     svg.appendChild(path);
     links.push(path);
-    svg.appendChild(text(el('text'), LAYOUT.slave.x + LAYOUT.slave.w + 8, y - 5, 'zn-link-label', slave.usart));
+    svg.appendChild(
+      text(
+        el("text"),
+        LAYOUT.slave.x + LAYOUT.slave.w + 8,
+        y - 5,
+        "zn-link-label",
+        slave.usart,
+      ),
+    );
   });
 
   /* USB link */
   const usbX = LAYOUT.master.x + LAYOUT.master.w / 2;
   svg.appendChild(
-    el('path', {
-      class: 'zn-link zn-link--usb',
+    el("path", {
+      class: "zn-link zn-link--usb",
       d: `M ${usbX} ${LAYOUT.master.top} L ${usbX} ${LAYOUT.host.top + LAYOUT.host.h}`,
     }),
   );
-  svg.appendChild(text(el('text'), usbX + 6, LAYOUT.master.top - 8, 'zn-link-label', 'USB · 1 kHz'));
+  svg.appendChild(
+    text(
+      el("text"),
+      usbX + 6,
+      LAYOUT.master.top - 8,
+      "zn-link-label",
+      "USB · 1 kHz",
+    ),
+  );
 
-  const packetLayer = el('g');
+  const packetLayer = el("g");
   svg.appendChild(packetLayer);
 
   /* The keyboard --------------------------------------------------------- */
 
-  const board = el('g');
+  const board = el("g");
   svg.appendChild(board);
 
   const rowsByY = [...map.rows].sort((a, b) => a.row - b.row);
@@ -259,7 +347,7 @@
     const y = LAYOUT.board.y + rowIndex * LAYOUT.board.unit;
     for (const cap of map.caps) {
       if (cap.row !== row.row) continue;
-      const rect = el('rect', {
+      const rect = el("rect", {
         class: `zn-cap zn-r${cap.primary}`,
         x: LAYOUT.board.x + cap.left * LAYOUT.board.unit,
         y,
@@ -273,17 +361,23 @@
   });
 
   svg.appendChild(
-    text(el('text'), LAYOUT.board.x - 8, LAYOUT.board.y - 18, 'zn-link-label', 'THE 60% · THE LIT KEY IS THE ONE BEING REPORTED'),
+    text(
+      el("text"),
+      LAYOUT.board.x - 8,
+      LAYOUT.board.y - 18,
+      "zn-link-label",
+      "THE 60% · THE LIT KEY IS THE ONE BEING REPORTED",
+    ),
   );
 
-  svg.setAttribute('viewBox', `0 0 760 ${LAYOUT.board.y + BOARD_H + 20}`);
+  svg.setAttribute("viewBox", `0 0 760 ${LAYOUT.board.y + BOARD_H + 20}`);
 
   /* The keys each slave owns, in the order the slave cycles them. */
   for (const slave of slaveNodes) {
     slave.keys = map.slaves[slave.index].sensors;
     for (const entry of slave.keys) {
       const square = slave.squares[entry.sensor];
-      if (square) square.classList.add('is-mapped');
+      if (square) square.classList.add("is-mapped");
     }
   }
 
@@ -312,7 +406,10 @@
   function setRate(rate) {
     state.rate = rate;
     for (const button of rateButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.nexusRate === String(rate.hz)));
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.nexusRate === String(rate.hz)),
+      );
     }
     if (rateNote) rateNote.textContent = rate.note;
     masterRate.textContent = `${rate.label} · ${(rate.hz * SLAVES.length) / 1000} kframes/s in`;
@@ -334,31 +431,45 @@
   }
 
   function spawnPacket(slave, at) {
-    const node = el('rect', { class: 'zn-packet', x: 0, y: 0, width: 6, height: 6, rx: 2 });
+    const node = el("rect", {
+      class: "zn-packet",
+      x: 0,
+      y: 0,
+      width: 6,
+      height: 6,
+      rx: 2,
+    });
     packetLayer.appendChild(node);
     state.packets.push({
       node,
       slave,
       start: at,
       duration: travelMs(),
-      kind: 'uart',
+      kind: "uart",
     });
   }
 
   function spawnUsbPacket(at) {
-    const node = el('rect', { class: 'zn-packet zn-packet--usb', x: 0, y: 0, width: 5, height: 5, rx: 1.5 });
+    const node = el("rect", {
+      class: "zn-packet zn-packet--usb",
+      x: 0,
+      y: 0,
+      width: 5,
+      height: 5,
+      rx: 1.5,
+    });
     packetLayer.appendChild(node);
     state.packets.push({
       node,
       slave: null,
       start: at,
       duration: 140,
-      kind: 'usb',
+      kind: "usb",
     });
   }
 
   function flash(node, until) {
-    node.classList.add('is-active');
+    node.classList.add("is-active");
     node.dataset.flashUntil = String(until);
   }
 
@@ -388,7 +499,7 @@
     const demoNormalized = normalizedFor(demoRaw);
     const demoNode = demoCap ? keyNodes.get(demoCap.id) : null;
     if (demoNode) {
-      demoNode.classList.toggle('is-pressed', demoNormalized >= TRIGGER);
+      demoNode.classList.toggle("is-pressed", demoNormalized >= TRIGGER);
     }
 
     for (const slave of slaveNodes) {
@@ -401,33 +512,35 @@
 
         /* the slave cycles index through its own keys: one key's analog value
          * per report, the pressed bitmap of all of them every time */
-        if (slave.litSquare) slave.litSquare.classList.remove('is-live');
-        slave.squareIndex = (slave.squareIndex + 1) % Math.max(1, slave.keys.length);
+        if (slave.litSquare) slave.litSquare.classList.remove("is-live");
+        slave.squareIndex =
+          (slave.squareIndex + 1) % Math.max(1, slave.keys.length);
         const entry = slave.keys[slave.squareIndex];
         if (entry) {
           const square = slave.squares[entry.sensor];
           if (square) {
-            square.classList.add('is-live');
+            square.classList.add("is-live");
             slave.litSquare = square;
           }
           // The key it is reporting lights up, and the one before it keeps a
           // faint trail for a moment.
-          if (slave.trailCap) slave.trailCap.classList.remove('is-trail');
+          if (slave.trailCap) slave.trailCap.classList.remove("is-trail");
           slave.trailCap = slave.litCap;
-          if (slave.trailCap) slave.trailCap.classList.remove('is-live');
+          if (slave.trailCap) slave.trailCap.classList.remove("is-live");
           const cap = keyNodes.get(entry.cap);
           if (cap) {
-            cap.classList.remove('is-trail');
-            cap.classList.add('is-live');
+            cap.classList.remove("is-trail");
+            cap.classList.add("is-live");
             slave.litCap = cap;
           }
-          const keycode = map.caps[entry.cap].keycode.replace('KEY_', '');
+          const keycode = map.caps[entry.cap].keycode.replace("KEY_", "");
           state.report = `slave ${slave.id + 1} · sensor ${entry.sensor} · ${keycode}`;
         }
 
         flash(slave.box, now + flashMs);
       }
-      if (Number(slave.box.dataset.flashUntil ?? 0) < now) slave.box.classList.remove('is-active');
+      if (Number(slave.box.dataset.flashUntil ?? 0) < now)
+        slave.box.classList.remove("is-active");
     }
 
     /* move the packets along their links */
@@ -437,7 +550,7 @@
       if (t >= 1) {
         packet.node.remove();
         state.packets.splice(i, 1);
-        if (packet.kind === 'uart') {
+        if (packet.kind === "uart") {
           flash(masterBlocks.rx.rect, now + flashMs);
         } else {
           flash(masterBlocks.hid.rect, now + 160);
@@ -446,15 +559,20 @@
         }
         continue;
       }
-      if (packet.kind === 'uart') {
+      if (packet.kind === "uart") {
         const from = LAYOUT.slave.x + LAYOUT.slave.w;
-        packet.node.setAttribute('x', from + t * (LAYOUT.master.x - from) - 3);
-        packet.node.setAttribute('y', packet.slave.top + LAYOUT.slave.h / 2 - 3);
-      } else {
-        packet.node.setAttribute('x', usbX - 2.5);
+        packet.node.setAttribute("x", from + t * (LAYOUT.master.x - from) - 3);
         packet.node.setAttribute(
-          'y',
-          LAYOUT.master.top - t * (LAYOUT.master.top - (LAYOUT.host.top + LAYOUT.host.h)) - 2.5,
+          "y",
+          packet.slave.top + LAYOUT.slave.h / 2 - 3,
+        );
+      } else {
+        packet.node.setAttribute("x", usbX - 2.5);
+        packet.node.setAttribute(
+          "y",
+          LAYOUT.master.top -
+            t * (LAYOUT.master.top - (LAYOUT.host.top + LAYOUT.host.h)) -
+            2.5,
         );
       }
     }
@@ -478,11 +596,12 @@
     }
 
     for (const block of Object.values(masterBlocks)) {
-      if (Number(block.rect.dataset.flashUntil ?? 0) < now) block.rect.classList.remove('is-active');
+      if (Number(block.rect.dataset.flashUntil ?? 0) < now)
+        block.rect.classList.remove("is-active");
     }
 
     /* the readout follows the last report, but only when it changed */
-    const line = `${state.report} · held ${DEMO_KEY.replace('KEY_', '')}: ${Math.round(demoRaw)} (${Math.round(demoNormalized * 100)}%) ${demoNormalized >= TRIGGER ? 'triggered' : 'idle'}`;
+    const line = `${state.report} · held ${DEMO_KEY.replace("KEY_", "")}: ${Math.round(demoRaw)} (${Math.round(demoNormalized * 100)}%) ${demoNormalized >= TRIGGER ? "triggered" : "idle"}`;
     if (readout && line !== state.lastReport) {
       state.lastReport = line;
       readout.textContent = line;
@@ -490,27 +609,30 @@
   }
 
   for (const button of rateButtons) {
-    button.addEventListener('click', () => {
-      const rate = RATES.find((candidate) => candidate.hz === Number(button.dataset.nexusRate));
+    button.addEventListener("click", () => {
+      const rate = RATES.find(
+        (candidate) => candidate.hz === Number(button.dataset.nexusRate),
+      );
       setRate(rate);
-      if (liveRegion) liveRegion.textContent = `Rate set to ${rate.label}. ${rate.note}.`;
+      if (liveRegion)
+        liveRegion.textContent = `Rate set to ${rate.label}. ${rate.note}.`;
     });
   }
 
   /* Off-screen and hidden tabs are where a page like this loses its frame
    * budget: nothing is worth drawing that nobody is looking at. */
-  if ('IntersectionObserver' in window) {
+  if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) state.visible = entry.isIntersecting;
       },
-      { rootMargin: '120px' },
+      { rootMargin: "120px" },
     );
     observer.observe(figure);
   }
 
-  document.addEventListener('visibilitychange', () => {
-    state.running = document.visibilityState !== 'hidden';
+  document.addEventListener("visibilitychange", () => {
+    state.running = document.visibilityState !== "hidden";
   });
 
   setRate(state.rate);

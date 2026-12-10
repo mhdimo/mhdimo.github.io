@@ -27,7 +27,11 @@ figure.zellia-nexus {
   border: 1px solid var(--nexus-border);
   border-radius: 12px;
   text-align: left;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
 }
 
@@ -170,7 +174,9 @@ figure.zellia-nexus .zellia-nexus__subtitle {
   fill: var(--nexus-panel);
   stroke: var(--nexus-grid);
   stroke-width: 1;
-  transition: stroke 140ms ease, fill 140ms ease;
+  transition:
+    stroke 140ms ease,
+    fill 140ms ease;
 }
 
 .zn-node--master {
@@ -218,11 +224,26 @@ figure.zellia-nexus .zellia-nexus__subtitle {
 
 /* The five regions of the board, one per slave. The regions interleave
    across the keys instead of sitting in blocks, so the keyboard is striped. */
-.zn-r0 { --zn-fill: #4a90d9; --zn-trail: rgba(74, 144, 217, 0.16); }
-.zn-r1 { --zn-fill: #35a08f; --zn-trail: rgba(53, 160, 143, 0.16); }
-.zn-r2 { --zn-fill: #8f6fd0; --zn-trail: rgba(143, 111, 208, 0.16); }
-.zn-r3 { --zn-fill: #d2685f; --zn-trail: rgba(210, 104, 95, 0.16); }
-.zn-r4 { --zn-fill: #7f9e3c; --zn-trail: rgba(127, 158, 60, 0.16); }
+.zn-r0 {
+  --zn-fill: #4a90d9;
+  --zn-trail: rgba(74, 144, 217, 0.16);
+}
+.zn-r1 {
+  --zn-fill: #35a08f;
+  --zn-trail: rgba(53, 160, 143, 0.16);
+}
+.zn-r2 {
+  --zn-fill: #8f6fd0;
+  --zn-trail: rgba(143, 111, 208, 0.16);
+}
+.zn-r3 {
+  --zn-fill: #d2685f;
+  --zn-trail: rgba(210, 104, 95, 0.16);
+}
+.zn-r4 {
+  --zn-fill: #7f9e3c;
+  --zn-trail: rgba(127, 158, 60, 0.16);
+}
 
 .zn-cap {
   fill: var(--nexus-key);

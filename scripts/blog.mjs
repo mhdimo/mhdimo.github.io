@@ -202,7 +202,7 @@ function formatDate(dateStr) {
  */
 function renderShell({ title, description, canonicalUrl, ogType = 'website', jsonLd, bodyContent }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -217,34 +217,25 @@ function renderShell({ title, description, canonicalUrl, ogType = 'website', jso
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/blog.css">
   <script>
-    (function() {
-      var saved = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (saved === 'dark' || (!saved && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      } else {
+    // Match the portfolio: dark by default, light only when saved.
+    try {
+      if (localStorage.getItem('theme') === 'light') {
         document.documentElement.classList.remove('dark');
       }
-    })();
+    } catch (e) {}
   </script>
   ${jsonLd ? `<script type="application/ld+json">\n  ${JSON.stringify(jsonLd, null, 2)}\n  </script>` : ''}
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="/" class="brand">Mihal <span class="dim">Dimo</span></a>
-      <nav class="nav-links">
-        <a href="/">Home</a>
+      <a href="/" class="brand">Mihal Dimo</a>
+      <nav class="nav-links" aria-label="Page navigation">
         <a href="/#work">Experience</a>
-        <a href="/#projects">Projects</a>
-        <a href="/blog/" class="active">Blog</a>
+        <a href="/#projects">Selected Work</a>
+        <a href="/blog/" class="active" aria-current="page">Blog</a>
+        <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Switch color theme">Light</button>
       </nav>
-      <div class="header-actions">
-        <button id="theme-toggle" aria-label="Toggle theme" class="theme-toggle-btn">
-          <svg class="sun-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg class="moon-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-      </div>
     </div>
   </header>
 
@@ -268,10 +259,19 @@ ${bodyContent}
   </footer>
 
   <script>
-    document.getElementById('theme-toggle')?.addEventListener('click', function() {
-      var isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    });
+    (function() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function render() {
+        btn.textContent = document.documentElement.classList.contains('dark') ? 'Light' : 'Dark';
+      }
+      render();
+      btn.addEventListener('click', function() {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        render();
+      });
+    })();
   </script>
 </body>
 </html>`;
@@ -292,8 +292,7 @@ export function renderIndexHtml(posts, siteUrl) {
       </article>`).join('\n');
 
   const bodyContent = `    <div class="blog-index-header">
-      <p class="section-label">Writing</p>
-      <h1 class="page-title">Articles & Notes</h1>
+      <h1 class="page-title">Writing</h1>
       <p class="page-subtitle">Deep dives on LLM inference systems, speculative decoding, kernel optimization, and embedded engineering.</p>
     </div>
 

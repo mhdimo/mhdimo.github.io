@@ -3,10 +3,18 @@ title: "Bringing DSpark to vLLM Metal"
 date: "2026-10-26"
 slug: "dspark-on-metal"
 description: "Notes from co-authoring DSpark in vLLM Metal: scheduler-owned KV, the first matched benchmark that was negative, and the Speculators result — 2.29× short-prompt BF16 throughput, with long-context and correctness caveats."
-tags: ["vLLM", "Metal", "Speculative Decoding", "DSpark", "Speculators", "Apple Silicon"]
+tags:
+  [
+    "vLLM",
+    "Metal",
+    "Speculative Decoding",
+    "DSpark",
+    "Speculators",
+    "Apple Silicon",
+  ]
 ---
 
-*Steven Wang ([@StevenWang-CY](https://github.com/StevenWang-CY)) led this work and authored the core DSpark series. I was co-author on those patches and authored the follow-ups on prefix caching, configuration validation, and candidate-limit handling. This is a joint retrospective.*
+_Steven Wang ([@StevenWang-CY](https://github.com/StevenWang-CY)) led this work and authored the core DSpark series. I was co-author on those patches and authored the follow-ups on prefix caching, configuration validation, and candidate-limit handling. This is a joint retrospective._
 
 DSpark is a block speculative-decoding method: a lightweight draft model proposes a block of K tokens, and the target model verifies the whole block in one parallel pass. On a discrete GPU the appeal is obvious — trade a little extra compute for fewer memory-bound decode steps. On Apple Silicon the trade is subtler. Unified memory removes the host-to-device copies that dominate discrete setups, but it also makes every extra forward pass compete for the same bandwidth and the same scheduler budget. A draft path that is merely correct can easily be net-negative.
 
@@ -37,26 +45,26 @@ Then came the first matched HTTP benchmark ([#999](https://github.com/vllm-proje
 
 The first matched benchmark as a table, including the ordinary draft path:
 
-| Mode | C | Output tok/s | Mean TTFT (ms) | Mean TPOT (ms) |
-| --- | --- | --- | --- | --- |
-| Target only | 1 | 118.3 / 105.1 | 27.8 / 31.7 | 8.1 / 9.2 |
-| DSpark | 1 | 87.7 / 95.7 | 60.6 / 43.1 | 10.6 / 9.9 |
-| Ordinary draft | 1 | 84.5 / 84.7 | 50.8 / 49.2 | 11.2 / 11.2 |
-| Target only | 4 | 374.6 / 321.2 | 59.5 / 69.4 | 9.9 / 11.5 |
-| DSpark | 4 | 243.7 / 255.6 | 113.1 / 109.1 | 14.6 / 13.9 |
-| Ordinary draft | 4 | 200.1 / 200.5 | 118.5 / 119.9 | 17.9 / 17.8 |
+| Mode           | C   | Output tok/s  | Mean TTFT (ms) | Mean TPOT (ms) |
+| -------------- | --- | ------------- | -------------- | -------------- |
+| Target only    | 1   | 118.3 / 105.1 | 27.8 / 31.7    | 8.1 / 9.2      |
+| DSpark         | 1   | 87.7 / 95.7   | 60.6 / 43.1    | 10.6 / 9.9     |
+| Ordinary draft | 1   | 84.5 / 84.7   | 50.8 / 49.2    | 11.2 / 11.2    |
+| Target only    | 4   | 374.6 / 321.2 | 59.5 / 69.4    | 9.9 / 11.5     |
+| DSpark         | 4   | 243.7 / 255.6 | 113.1 / 109.1  | 14.6 / 13.9    |
+| Ordinary draft | 4   | 200.1 / 200.5 | 118.5 / 119.9  | 17.9 / 17.8    |
 
-*Apple M5 Max, Qwen3-4B-4bit target, synchronous serving, two reversed-order repeats, 40 prompts, 64 output tokens. Each cell retains both repeats; the desktop had paging activity, so this is not an isolated hardware result.*
+_Apple M5 Max, Qwen3-4B-4bit target, synchronous serving, two reversed-order repeats, 40 prompts, 64 output tokens. Each cell retains both repeats; the desktop had paging activity, so this is not an isolated hardware result._
 
 The memory story was more interesting. DSpark's scheduler KV backing was 5.97 GiB versus 8.63 GiB for target-only at the same memory fraction — it gives up cache capacity to the draft path but keeps more of it than an ordinary draft model. Worker RSS peak was higher (5.52 GiB vs 2.96 GiB), and those accounting domains should not be added together. At that point the headline was not "DSpark is faster." It was "we now have the harness to find out where the time goes."
 
-| Mode | KV backing (GiB) | Worker RSS peak (GiB) |
-| --- | --- | --- |
-| Target only | 8.63 | 2.96 |
-| DSpark | 5.97 | 5.52 |
-| Ordinary draft | 7.42 | 4.20 |
+| Mode           | KV backing (GiB) | Worker RSS peak (GiB) |
+| -------------- | ---------------- | --------------------- |
+| Target only    | 8.63             | 2.96                  |
+| DSpark         | 5.97             | 5.52                  |
+| Ordinary draft | 7.42             | 4.20                  |
 
-*Apple M5 Max, same memory fraction. MLX allocation, worker RSS, and reserved KV are different accounting domains; do not add them together. Source: [#999](https://github.com/vllm-project/vllm-metal/pull/999).*
+_Apple M5 Max, same memory fraction. MLX allocation, worker RSS, and reserved KV are different accounting domains; do not add them together. Source: [#999](https://github.com/vllm-project/vllm-metal/pull/999)._
 
 That result was not the end of the story. The matched comparison isolates the algorithm; it does not answer what a user gets when they turn DSpark on in place of the async serving path. The Speculators benchmark below asks that second question.
 
@@ -108,15 +116,15 @@ On the Red Hat AI Qwen3-4B Speculators checkpoint, with short prompts and a sing
 
 The same benchmark as a table:
 
-| Setting | Tokens/s | p95 first token | Mean token time | p95 completion | EAL |
-| --- | --- | --- | --- | --- | --- |
-| Async, no DSpark | 1.00× | 1.00× | 1.00× | 1.00× | — |
-| BF16, short, C1 | 2.29× | 1.45× | 0.42× | 0.63× | 4.00 |
-| Q4, short, C1 | 1.16× | 1.00× | 0.83× | 1.06× | 3.82 |
-| BF16, long, C4 | 1.06× | 0.91× | 1.03× | 0.93× | 3.43 |
-| Q4, long, C4 | 0.79× | 0.85× | 1.60× | 1.07× | 3.31 |
+| Setting          | Tokens/s | p95 first token | Mean token time | p95 completion | EAL  |
+| ---------------- | -------- | --------------- | --------------- | -------------- | ---- |
+| Async, no DSpark | 1.00×    | 1.00×           | 1.00×           | 1.00×          | —    |
+| BF16, short, C1  | 2.29×    | 1.45×           | 0.42×           | 0.63×          | 4.00 |
+| Q4, short, C1    | 1.16×    | 1.00×           | 0.83×           | 1.06×          | 3.82 |
+| BF16, long, C4   | 1.06×    | 0.91×           | 1.03×           | 0.93×          | 3.43 |
+| Q4, long, C4     | 0.79×    | 0.85×           | 1.60×           | 1.07×          | 3.31 |
 
-*Red Hat AI Qwen3-4B Speculators, Apple M5 Max. Median ratios of DSpark-on (synchronous) to DSpark-off (asynchronous) serving; for latency, below 1.00× is better. EAL is expected acceptance length. The source figure reports medians and variability; long-context behavior is mixed and output-consistency failures remain. Source: the [release benchmark figure](https://www.linkedin.com/feed/update/urn:li:activity:7516844445519036416/); see [#1092](https://github.com/vllm-project/vllm-metal/pull/1092) and [#1136](https://github.com/vllm-project/vllm-metal/pull/1136).*
+_Red Hat AI Qwen3-4B Speculators, Apple M5 Max. Median ratios of DSpark-on (synchronous) to DSpark-off (asynchronous) serving; for latency, below 1.00× is better. EAL is expected acceptance length. The source figure reports medians and variability; long-context behavior is mixed and output-consistency failures remain. Source: the [release benchmark figure](https://www.linkedin.com/feed/update/urn:li:activity:7516844445519036416/); see [#1092](https://github.com/vllm-project/vllm-metal/pull/1092) and [#1136](https://github.com/vllm-project/vllm-metal/pull/1136)._
 
 Read the 2.29× as a system-level, short-prompt, single-request result, not a universal speedup. DSpark-on-sync is being compared with DSpark-off-async. The long-context rows are the counterexamples; the p95 first-token number is the latency counterexample even within the short C1 setting. And a throughput ratio is not a correctness result — the consistency failures below still have to clear.
 
@@ -150,4 +158,4 @@ Sampling, penalties, grammar constraints, and sample logprobs fall back to targe
 
 The first matched benchmark did not hand us a speedup. It handed us the harness that later found one — and showed us its edges. That is the state DSpark on Metal needed to reach.
 
-*Thanks to Steven for leading the series, and to the vLLM Metal maintainers for the review pressure — especially the insistence on an explicit block-mask interface, a prefix-cache-disabled experimental stage, and keeping every qualification failure visible.*
+_Thanks to Steven for leading the series, and to the vLLM Metal maintainers for the review pressure — especially the insistence on an explicit block-mask interface, a prefix-cache-disabled experimental stage, and keeping every qualification failure visible._

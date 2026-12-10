@@ -1,33 +1,21 @@
+import React from "react";
+import { SKILLS_DATA } from "../constants";
 
-import React from 'react';
-import { SKILLS_DATA } from '../constants';
-
+/** Skills as keyword lines — the academic "research interests" idiom. */
 const Skills: React.FC = () => {
   return (
-    <div className="divide-y divide-line border-t border-b border-line">
+    <div className="border-t border-line">
       {SKILLS_DATA.map((group, i) => (
         <div
           key={i}
-          className="flex flex-col md:flex-row py-6 md:py-7 group"
+          className="flex flex-col sm:flex-row gap-1 sm:gap-8 border-b border-line py-2.5"
         >
-          {/* Category Label */}
-          <div className="w-full md:w-52 shrink-0 mb-4 md:mb-0">
-            <h4 className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted group-hover:text-fg transition-colors duration-200">
-              {group.category}
-            </h4>
-          </div>
-
-          {/* Skill chips — mono, squared, part-number sized */}
-          <div className="flex-1 flex flex-wrap gap-2">
-            {group.items.map((skill, j) => (
-              <span
-                key={j}
-                className="font-mono text-[11px] tracking-tight px-2.5 py-1.5 border border-line rounded-[3px] opacity-70 hover:opacity-100 hover:border-muted transition-colors cursor-default"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
+          <h3 className="sm:w-44 shrink-0 font-mono text-[10px] uppercase tracking-[0.24em] text-muted sm:pt-0.5">
+            {group.category}
+          </h3>
+          <p className="text-[14.5px] leading-[1.65] opacity-80">
+            {group.items.join(" · ")}
+          </p>
         </div>
       ))}
     </div>

@@ -29,7 +29,11 @@ figure.zellia-scan {
   border: 1px solid var(--scan-border);
   border-radius: 12px;
   text-align: left;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
 }
 
@@ -160,7 +164,9 @@ figure.zellia-scan .zellia-scan__subtitle {
   border: 1px solid var(--scan-grid);
   border-radius: 8px;
   background: transparent;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .zellia-scan__block-name {
